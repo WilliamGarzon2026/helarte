@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un cono con una bola, dentro de la zona segura de 66dp del icono adaptable. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFF1DFB4"
+        android:pathData="M39,50 L69,50 L54,82 Z" />
+    <path
+        android:fillColor="#FFFBF5EC"
+        android:pathData="M38,46 a16,16 0 1,0 32,0 a16,16 0 1,0 -32,0 Z" />
+</vector>
