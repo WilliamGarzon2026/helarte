@@ -1,0 +1,41 @@
+"""Errores del dominio.
+
+Estas excepciones pertenecen a la capa de dominio y no saben nada de HTTP,
+de FastAPI ni de la base de datos. La capa de presentacion es la encargada
+de traducirlas al codigo de respuesta que corresponda.
+"""
+
+
+class ErrorDeDominio(Exception):
+    """Raiz de todos los errores de negocio. Permite capturarlos en bloque."""
+
+
+class HeladoSinSabores(ErrorDeDominio):
+    """Se intento cotizar un helado que no tiene ninguna bola."""
+
+
+class SaborNoDisponible(ErrorDeDominio):
+    """Se eligio un sabor que esta marcado como agotado."""
+
+    def __init__(self, nombre: str) -> None:
+        self.nombre = nombre
+        super().__init__(f"El sabor '{nombre}' no esta disponible")
+
+
+class ToppingNoDisponible(ErrorDeDominio):
+    """Se eligio un topping que esta marcado como agotado."""
+
+    def __init__(self, nombre: str) -> None:
+        self.nombre = nombre
+        super().__init__(f"El topping '{nombre}' no esta disponible")
+
+
+class ExcedeMaximoDeBolas(ErrorDeDominio):
+    """Se pidieron mas bolas de las que admite la presentacion."""
+
+    def __init__(self, pedidas: int, maximo: int) -> None:
+        self.pedidas = pedidas
+        self.maximo = maximo
+        super().__init__(
+            f"Se pidieron {pedidas} bolas y el maximo de la presentacion es {maximo}"
+        )
