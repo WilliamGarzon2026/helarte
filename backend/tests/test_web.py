@@ -28,6 +28,11 @@ class TestCarta:
         assert respuesta.headers["content-type"].startswith("text/html")
         assert '<html lang="es">' in respuesta.text
 
+    def test_un_sabor_creado_por_el_administrador_aparece_en_la_carta(self, cliente):
+        cliente.post("/api/sabores", json={"nombre": "Mango biche", "categoria": "premium", "recargo": 1800})
+
+        assert "Mango biche" in cliente.get("/").text
+
     def test_muestra_presentaciones_sabores_y_toppings_disponibles(self, cliente):
         html = cliente.get("/").text
 

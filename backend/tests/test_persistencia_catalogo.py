@@ -205,3 +205,33 @@ class TestTarifasModificablesEnLaBase:
             assert catalogo.obtener_presentacion(1).precio_base == Decimal("6500")
             assert catalogo.obtener_topping(2).precio == Decimal("3800")
             assert catalogo.obtener_sabor(3).recargo == Decimal("2750.50")
+
+
+class TestAgregarAlCatalogo:
+    def test_agregar_un_sabor_le_asigna_el_siguiente_id_y_persiste(self, fabrica_sesiones):
+        from app.dominio import CategoriaSabor
+
+        with fabrica_sesiones() as sesion:
+            catalogo, _ = _repositorios(sesion)
+            nuevo = catalogo.agregar_sabor("Mango biche", CategoriaSabor.PREMIUM, Decimal("1800"), True)
+
+        with fabrica_sesiones() as sesion:
+            catalogo, _ = _repositorios(sesion)
+            guardado = catalogo.obtener_sabor(nuevo.id)
+
+        assert nuevo.id == 5
+        assert guardado == nuevo
+        assert guardado.recargo == Decimal("1800")
+
+    def test_agregar_un_topping_le_asigna_el_siguiente_id_y_persiste(self, fabrica_sesiones):
+        with fabrica_sesiones() as sesion:
+            catalogo, _ = _repositorios(sesion)
+            nuevo = catalogo.agregar_topping("Coco rallado", Decimal("1200"), False)
+
+        with fabrica_sesiones() as sesion:
+            catalogo, _ = _repositorios(sesion)
+            guardado = catalogo.obtener_topping(nuevo.id)
+
+        assert nuevo.id == 5
+        assert guardado.nombre == "Coco rallado"
+        assert guardado.disponible is False

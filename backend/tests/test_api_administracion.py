@@ -5,6 +5,8 @@ Cliente-Servidor: una tarifa cambiada por HTTP cambia la siguiente cotizacion
 sin recompilar nada, y los pedidos ya hechos conservan su precio.
 """
 
+import pytest
+
 CONO_DOS_BOLAS = {"presentacion_id": 1, "sabores": [1, 2]}
 
 
@@ -171,3 +173,118 @@ def test_openapi_publica_los_endpoints_de_administracion(cliente):
 
     assert "patch" in rutas["/api/sabores/{id}"]
     assert {"get", "put"} <= set(rutas["/api/tarifas"])
+
+
+class TestCrearSaboresYToppings:
+    """El administrador amplia el catalogo sin tocar la base a mano."""
+
+    def test_crear_un_sabor_premium(self, cliente):
+        respuesta = cliente.post(
+            "/api/sabores",
+            json={"nombre": "Mango biche", "categoria": "premium", "recargo": 1800},
+        )
+
+        assert respuesta.status_code == 201
+        assert respuesta.json() == {
+            "id": 5,
+            "nombre": "Mango biche",
+            "categoria": "premium",
+            "recargo": 1800,
+            "disponible": True,
+        }
+
+    def test_el_sabor_nuevo_entra_a_la_carta_y_se_cotiza_con_su_recargo(self, cliente):
+        cliente.post(
+            "/api/sabores",
+            json={"nombre": "Mango biche", "categoria": "premium", "recargo": 1800},
+        )
+
+        carta = cliente.get("/api/sabores", params={"solo_disponibles": True}).json()
+        cotizacion = _cotizar(cliente, {"presentacion_id": 1, "sabores": [5]})
+
+        assert "Mango biche" in [s["nombre"] for s in carta]
+        assert cotizacion.json() == {"precio": 7800}
+
+    def test_un_sabor_estandar_no_necesita_recargo(self, cliente):
+        respuesta = cliente.post("/api/sabores", json={"nombre": "Coco", "categoria": "estandar"})
+
+        assert respuesta.status_code == 201
+        assert respuesta.json()["recargo"] == 0
+        assert respuesta.json()["disponible"] is True
+
+    def test_un_sabor_se_puede_crear_agotado(self, cliente):
+        cliente.post(
+            "/api/sabores",
+            json={"nombre": "Lulo", "categoria": "estandar", "disponible": False},
+        )
+
+        carta = cliente.get("/api/sabores", params={"solo_disponibles": True}).json()
+        todos = cliente.get("/api/sabores").json()
+
+        assert "Lulo" not in [s["nombre"] for s in carta]
+        assert "Lulo" in [s["nombre"] for s in todos]
+
+    def test_el_nombre_se_guarda_sin_espacios_sobrantes(self, cliente):
+        respuesta = cliente.post("/api/sabores", json={"nombre": "  Coco  ", "categoria": "estandar"})
+
+        assert respuesta.json()["nombre"] == "Coco"
+
+    @pytest.mark.parametrize("nombre", ["Vainilla", "vainilla", "  VAINILLA "])
+    def test_un_sabor_con_nombre_repetido_es_409(self, cliente, nombre):
+        respuesta = cliente.post("/api/sabores", json={"nombre": nombre, "categoria": "estandar"})
+
+        assert respuesta.status_code == 409
+        assert respuesta.json()["codigo"] == "NombreDuplicado"
+        assert respuesta.json()["detail"] == "Ya existe un sabor llamado 'Vainilla'"
+        assert len(cliente.get("/api/sabores").json()) == 4
+
+    @pytest.mark.parametrize(
+        "cuerpo",
+        [
+            {"nombre": "", "categoria": "estandar"},
+            {"nombre": "   ", "categoria": "estandar"},
+            {"nombre": "Coco", "categoria": "gourmet"},
+            {"nombre": "Coco", "categoria": "premium", "recargo": -100},
+            {"nombre": "x" * 81, "categoria": "estandar"},
+            {"categoria": "estandar"},
+        ],
+    )
+    def test_un_sabor_mal_formado_es_422(self, cliente, cuerpo):
+        assert cliente.post("/api/sabores", json=cuerpo).status_code == 422
+
+    def test_crear_un_topping(self, cliente):
+        respuesta = cliente.post("/api/toppings", json={"nombre": "Coco rallado", "precio": 1200})
+
+        assert respuesta.status_code == 201
+        assert respuesta.json() == {
+            "id": 5,
+            "nombre": "Coco rallado",
+            "precio": 1200,
+            "disponible": True,
+        }
+
+    def test_el_topping_nuevo_se_cobra_en_la_cotizacion(self, cliente):
+        cliente.post("/api/toppings", json={"nombre": "Coco rallado", "precio": 1200})
+
+        cotizacion = _cotizar(cliente, {"presentacion_id": 1, "sabores": [1], "toppings": [5]})
+
+        assert cotizacion.json() == {"precio": 7200}
+
+    def test_un_topping_con_nombre_repetido_es_409(self, cliente):
+        respuesta = cliente.post("/api/toppings", json={"nombre": "fresa en trozos", "precio": 900})
+
+        assert respuesta.status_code == 409
+        assert respuesta.json()["detail"] == "Ya existe un topping llamado 'Fresa en trozos'"
+
+    @pytest.mark.parametrize(
+        "cuerpo",
+        [{"nombre": "Coco rallado"}, {"nombre": "Coco rallado", "precio": -1}, {"nombre": "", "precio": 100}],
+    )
+    def test_un_topping_mal_formado_es_422(self, cliente, cuerpo):
+        assert cliente.post("/api/toppings", json=cuerpo).status_code == 422
+
+    def test_el_contrato_publica_la_creacion(self, cliente):
+        rutas = cliente.get("/openapi.json").json()["paths"]
+
+        assert "post" in rutas["/api/sabores"]
+        assert "post" in rutas["/api/toppings"]
