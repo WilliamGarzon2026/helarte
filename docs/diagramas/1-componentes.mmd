@@ -3,7 +3,7 @@ flowchart TB
     subgraph clientes["Clientes (no calculan precios: se los piden a la API)"]
         direction LR
         web["<b>Sitio web</b><br/>HTML · CSS · JS nativo<br/>carta y armador de helados"]
-        escritorio["<b>Consola de escritorio</b><br/>Java 17 · JavaFX<br/>precios, sabores y cola"]
+        escritorio["<b>Consola de escritorio</b><br/>Java 17 · JavaFX<br/>precios, catálogo y cola"]
         movil["<b>App del empleado</b><br/>Kotlin · Jetpack Compose<br/>cola de pedidos y agotados"]
     end
 
@@ -25,7 +25,7 @@ flowchart TB
     bd[("<b>Base de datos</b><br/>SQLite: helarte.db<br/>PostgreSQL: cambiando la URL")]
 
     web -- "HTTP · HTML + JSON<br/>GET / · POST /api/cotizar · POST /api/pedidos" --> presentacion
-    escritorio -- "HTTP · JSON<br/>GET/PUT /api/tarifas · PATCH /api/sabores" --> presentacion
+    escritorio -- "HTTP · JSON<br/>GET/PUT /api/tarifas · POST /api/sabores<br/>POST /api/toppings · PATCH /api/sabores" --> presentacion
     movil -- "HTTP · JSON<br/>GET/PATCH /api/pedidos · PATCH /api/sabores" --> presentacion
     infraestructura -- "SQL" --> bd
 

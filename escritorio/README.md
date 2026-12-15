@@ -11,6 +11,7 @@ web ya la usa, sin recompilar ni reiniciar nada.
 | --- | --- | --- |
 | Precios | Editar el precio de la bola adicional, el precio base de cada presentación, el recargo de cada sabor y el precio de cada topping. Solo se envía lo que cambió. | `GET /api/tarifas`, `PUT /api/tarifas` |
 | Sabores | Marcar un sabor agotado o reponerlo. Un sabor agotado sale de la carta web. | `GET /api/sabores`, `PATCH /api/sabores/{id}` |
+| Nuevo producto | Crear sabores (estándar o premium, con su recargo) y toppings (con su precio), disponibles o agotados desde el inicio. Valida el formulario antes de enviar; un nombre repetido lo rechaza la API con 409. Al crear, las pestañas Sabores y Precios se recargan solas (Precios no pisa ediciones sin guardar). | `POST /api/sabores`, `POST /api/toppings` |
 | Pedidos | Ver la cola con su estado, filtrable por estado. Se refresca sola cada 15 s. Es de solo lectura: los estados los avanza el empleado desde el móvil. | `GET /api/pedidos?estado=` |
 
 La consola nunca calcula el precio de un helado: eso solo lo hace el servidor.
@@ -81,7 +82,8 @@ servicio; el servicio es el único que sabe de HTTP y JSON.
 
 ## Pruebas
 
-JUnit 5 sobre la capa de servicio, la configuración y el formato de pesos.
+65 pruebas JUnit 5 sobre la capa de servicio, la configuración, el formato de
+pesos y la validación de los formularios de producto nuevo.
 Las respuestas HTTP se simulan con un servidor falso hecho con el `HttpServer`
 del JDK: así se verifica el método, la ruta, la consulta y el JSON exacto
 que se envía, no solo lo que se recibe. La interfaz gráfica no tiene pruebas

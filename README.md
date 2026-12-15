@@ -119,7 +119,8 @@ java -jar releases/helarte-escritorio.jar
 ```
 
 En Windows también se abre con doble clic si Java está instalado. Permite
-editar precios y recargos, marcar sabores agotados y ver la cola de pedidos.
+editar precios y recargos, crear sabores y toppings, marcar sabores agotados
+y ver la cola de pedidos.
 
 Por defecto habla con `http://localhost:8000`. Si el backend está en otro PC,
 la URL se cambia sin recompilar, por cualquiera de estas vías:
