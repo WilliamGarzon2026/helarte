@@ -40,7 +40,13 @@ final class ClienteApi {
 
     ClienteApi(ConfiguracionApi configuracion) {
         this.configuracion = configuracion;
-        this.http = HttpClient.newBuilder().connectTimeout(ESPERA_CONEXION).build();
+        this.http = HttpClient.newBuilder()
+                // HTTP/1.1 explicito: por defecto el cliente intenta pasar a
+                // HTTP/2 con "Upgrade: h2c", y uvicorn responde 400 a los PUT y
+                // PATCH que lo piden.
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(ESPERA_CONEXION)
+                .build();
         this.mapeador = crearMapeador();
     }
 
