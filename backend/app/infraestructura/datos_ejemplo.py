@@ -49,7 +49,7 @@ def sembrar_datos_de_ejemplo(sesion: Session) -> None:
             SaborORM(id=3, nombre="Pistacho", categoria="premium", recargo=Decimal("2500")),
             SaborORM(
                 id=4,
-                nombre="Maracuya",
+                nombre="Maracuyá",
                 categoria="estandar",
                 recargo=Decimal("0"),
                 disponible=False,

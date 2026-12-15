@@ -19,7 +19,7 @@ class SaborNoDisponible(ErrorDeDominio):
 
     def __init__(self, nombre: str) -> None:
         self.nombre = nombre
-        super().__init__(f"El sabor '{nombre}' no esta disponible")
+        super().__init__(f"El sabor '{nombre}' no está disponible")
 
 
 class ToppingNoDisponible(ErrorDeDominio):
@@ -27,7 +27,7 @@ class ToppingNoDisponible(ErrorDeDominio):
 
     def __init__(self, nombre: str) -> None:
         self.nombre = nombre
-        super().__init__(f"El topping '{nombre}' no esta disponible")
+        super().__init__(f"El topping '{nombre}' no está disponible")
 
 
 class ExcedeMaximoDeBolas(ErrorDeDominio):
@@ -37,7 +37,7 @@ class ExcedeMaximoDeBolas(ErrorDeDominio):
         self.pedidas = pedidas
         self.maximo = maximo
         super().__init__(
-            f"Se pidieron {pedidas} bolas y el maximo de la presentacion es {maximo}"
+            f"Se pidieron {pedidas} bolas y el máximo de la presentación es {maximo}"
         )
 
 

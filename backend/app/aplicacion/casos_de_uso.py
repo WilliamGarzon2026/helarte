@@ -87,7 +87,7 @@ class ServicioCotizacion:
         """Convierte la solicitud en un Helado, o lanza NoEncontrado."""
         presentacion = self._catalogo.obtener_presentacion(solicitud.presentacion_id)
         if presentacion is None:
-            raise NoEncontrado("presentacion", solicitud.presentacion_id)
+            raise NoEncontrado("presentación", solicitud.presentacion_id)
         return Helado(
             presentacion=presentacion,
             sabores=[self._sabor(id) for id in solicitud.sabor_ids],
@@ -204,7 +204,7 @@ class ServicioTarifas:
         un id no existe se lanza NoEncontrado sin haber cambiado ninguna tarifa.
         """
         presentaciones = [
-            replace(self._existente("presentacion", self._catalogo.obtener_presentacion, id), precio_base=precio)
+            replace(self._existente("presentación", self._catalogo.obtener_presentacion, id), precio_base=precio)
             for id, precio in cambio.precios_base.items()
         ]
         sabores = [
