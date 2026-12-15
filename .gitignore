@@ -13,8 +13,12 @@ htmlcov/
 # --- Java / escritorio ---
 target/
 *.class
-.mvn/
-!.mvn/wrapper/maven-wrapper.properties
+# Git no puede re-incluir un archivo si su carpeta esta ignorada entera, por
+# eso se ignora el contenido de .mvn/ y no la carpeta.
+**/.mvn/*
+!**/.mvn/wrapper/
+**/.mvn/wrapper/*
+!**/.mvn/wrapper/maven-wrapper.properties
 
 # --- Kotlin / Android ---
 .gradle/
