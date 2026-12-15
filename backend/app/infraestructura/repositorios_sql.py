@@ -1,0 +1,157 @@
+"""Implementacion de los repositorios del dominio con SQLAlchemy.
+
+Cada repositorio recibe una sesion abierta y traduce entre filas ORM y
+entidades del dominio. Las escrituras confirman la transaccion al terminar:
+en un monolito pequeno, una operacion de negocio es una escritura.
+"""
+
+from __future__ import annotations
+
+from decimal import Decimal
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.dominio.modelos import CategoriaSabor, Presentacion, Sabor, Topping
+from app.dominio.repositorios import RepositorioCatalogo, RepositorioTarifas
+
+from .modelos_orm import PresentacionORM, SaborORM, TarifaORM, ToppingORM
+
+CLAVE_BOLA_ADICIONAL = "precio_bola_adicional"
+
+
+# --- Traduccion ORM -> dominio --------------------------------------------
+
+
+def presentacion_a_dominio(fila: PresentacionORM) -> Presentacion:
+    """Convierte una fila de presentaciones en la entidad del dominio."""
+    return Presentacion(
+        id=fila.id,
+        nombre=fila.nombre,
+        precio_base=fila.precio_base,
+        bolas_incluidas=fila.bolas_incluidas,
+        toppings_incluidos=fila.toppings_incluidos,
+        max_bolas=fila.max_bolas,
+    )
+
+
+def sabor_a_dominio(fila: SaborORM) -> Sabor:
+    """Convierte una fila de sabores en la entidad del dominio."""
+    return Sabor(
+        id=fila.id,
+        nombre=fila.nombre,
+        categoria=CategoriaSabor(fila.categoria),
+        recargo=fila.recargo,
+        disponible=fila.disponible,
+    )
+
+
+def topping_a_dominio(fila: ToppingORM) -> Topping:
+    """Convierte una fila de toppings en la entidad del dominio."""
+    return Topping(
+        id=fila.id,
+        nombre=fila.nombre,
+        precio=fila.precio,
+        disponible=fila.disponible,
+    )
+
+
+# --- Repositorios ---------------------------------------------------------
+
+
+class RepositorioCatalogoSQL(RepositorioCatalogo):
+    """Catalogo guardado en las tablas presentaciones, sabores y toppings."""
+
+    def __init__(self, sesion: Session) -> None:
+        self._sesion = sesion
+
+    def listar_presentaciones(self) -> list[Presentacion]:
+        """Todas las presentaciones, ordenadas por id."""
+        filas = self._sesion.scalars(select(PresentacionORM).order_by(PresentacionORM.id))
+        return [presentacion_a_dominio(fila) for fila in filas]
+
+    def listar_sabores(self, solo_disponibles: bool = False) -> list[Sabor]:
+        """Los sabores ordenados por id; opcionalmente, solo los no agotados."""
+        consulta = select(SaborORM).order_by(SaborORM.id)
+        if solo_disponibles:
+            consulta = consulta.where(SaborORM.disponible.is_(True))
+        return [sabor_a_dominio(fila) for fila in self._sesion.scalars(consulta)]
+
+    def listar_toppings(self, solo_disponibles: bool = False) -> list[Topping]:
+        """Los toppings ordenados por id; opcionalmente, solo los no agotados."""
+        consulta = select(ToppingORM).order_by(ToppingORM.id)
+        if solo_disponibles:
+            consulta = consulta.where(ToppingORM.disponible.is_(True))
+        return [topping_a_dominio(fila) for fila in self._sesion.scalars(consulta)]
+
+    def obtener_presentacion(self, id: int) -> Presentacion | None:
+        """La presentacion con ese id, o None si no existe."""
+        fila = self._sesion.get(PresentacionORM, id)
+        return presentacion_a_dominio(fila) if fila else None
+
+    def obtener_sabor(self, id: int) -> Sabor | None:
+        """El sabor con ese id, o None si no existe."""
+        fila = self._sesion.get(SaborORM, id)
+        return sabor_a_dominio(fila) if fila else None
+
+    def obtener_topping(self, id: int) -> Topping | None:
+        """El topping con ese id, o None si no existe."""
+        fila = self._sesion.get(ToppingORM, id)
+        return topping_a_dominio(fila) if fila else None
+
+    def guardar_presentacion(self, presentacion: Presentacion) -> None:
+        """Copia los valores de la entidad sobre su fila y confirma."""
+        fila = self._fila_existente(PresentacionORM, presentacion.id)
+        fila.nombre = presentacion.nombre
+        fila.precio_base = presentacion.precio_base
+        fila.bolas_incluidas = presentacion.bolas_incluidas
+        fila.toppings_incluidos = presentacion.toppings_incluidos
+        fila.max_bolas = presentacion.max_bolas
+        self._sesion.commit()
+
+    def guardar_sabor(self, sabor: Sabor) -> None:
+        """Copia los valores de la entidad sobre su fila y confirma."""
+        fila = self._fila_existente(SaborORM, sabor.id)
+        fila.nombre = sabor.nombre
+        fila.categoria = sabor.categoria.value
+        fila.recargo = sabor.recargo
+        fila.disponible = sabor.disponible
+        self._sesion.commit()
+
+    def guardar_topping(self, topping: Topping) -> None:
+        """Copia los valores de la entidad sobre su fila y confirma."""
+        fila = self._fila_existente(ToppingORM, topping.id)
+        fila.nombre = topping.nombre
+        fila.precio = topping.precio
+        fila.disponible = topping.disponible
+        self._sesion.commit()
+
+    def _fila_existente(self, modelo, id: int):
+        """Busca la fila a actualizar. Guardar no crea productos nuevos."""
+        fila = self._sesion.get(modelo, id)
+        if fila is None:
+            raise LookupError(f"No existe {modelo.__tablename__} con id {id}")
+        return fila
+
+
+class RepositorioTarifasSQL(RepositorioTarifas):
+    """Tarifas generales guardadas en la tabla clave-valor `tarifas`."""
+
+    def __init__(self, sesion: Session) -> None:
+        self._sesion = sesion
+
+    def precio_bola_adicional(self) -> Decimal:
+        """Lee la tarifa vigente. Falla si la base no fue sembrada."""
+        fila = self._sesion.get(TarifaORM, CLAVE_BOLA_ADICIONAL)
+        if fila is None:
+            raise LookupError(f"La tarifa '{CLAVE_BOLA_ADICIONAL}' no esta configurada")
+        return fila.valor
+
+    def guardar_precio_bola_adicional(self, precio: Decimal) -> None:
+        """Crea o actualiza la tarifa y confirma."""
+        fila = self._sesion.get(TarifaORM, CLAVE_BOLA_ADICIONAL)
+        if fila is None:
+            self._sesion.add(TarifaORM(clave=CLAVE_BOLA_ADICIONAL, valor=precio))
+        else:
+            fila.valor = precio
+        self._sesion.commit()
