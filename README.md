@@ -39,8 +39,22 @@ pip install -r requirements.txt
 pytest
 ```
 
-Deberías ver 11 pruebas en verde. Si alguna falla, el motor de precios está
-roto y no tiene sentido seguir con las capas de arriba.
+Todas deben quedar en verde. Las 11 de `test_motor_precios.py` cubren el
+motor de precios: si alguna falla, el motor está roto y no tiene sentido seguir
+con las capas de arriba.
+
+## Cómo levantar la API
+
+Con el entorno virtual activo, desde `backend/`:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+- Contrato OpenAPI interactivo: <http://127.0.0.1:8000/docs>
+- La base se crea sola en `backend/helarte.db` con los datos de ejemplo la
+  primera vez. Para usar otra base, define `HELARTE_BD_URL` (por ejemplo una
+  URL de PostgreSQL).
 
 ## Estado de la construcción
 
@@ -49,7 +63,7 @@ La ruta completa está en `docs/ARQUITECTURA.md`. Resumen:
 - [x] 1. Entorno y repositorio
 - [x] 2. Motor de precios en Python puro, con pruebas
 - [x] 3. Persistencia con SQLAlchemy
-- [ ] 4. API REST con FastAPI
+- [x] 4. API REST con FastAPI
 - [ ] 5. Sitio web
 - [ ] 6. Escritorio en Java
 - [ ] 7. Móvil en Kotlin
