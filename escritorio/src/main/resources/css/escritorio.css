@@ -1,0 +1,296 @@
+/*
+ * Estilos de la consola del administrador. Misma paleta que el sitio web:
+ * crema de fondo, chocolate para el texto, fresa como acento.
+ */
+
+.root {
+    -crema: #fbf5ec;
+    -papel: #fffdf9;
+    -chocolate: #3b2418;
+    -chocolate-suave: #6f5446;
+    -fresa: #c93f57;
+    -fresa-oscura: #a8304a;
+    -fresa-clara: #fbe3e7;
+    -pistacho-clara: #e6efdf;
+    -vainilla: #f1dfb4;
+    -borde: #e6d7c3;
+
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-text-fill: -chocolate;
+    -fx-base: -papel;
+    -fx-accent: -fresa;
+    -fx-focus-color: -fresa;
+    -fx-faint-focus-color: transparent;
+    -fx-selection-bar: -fresa-clara;
+    -fx-selection-bar-non-focused: -fresa-clara;
+}
+
+.raiz {
+    -fx-background-color: -crema;
+}
+
+/* --- Cabecera ------------------------------------------------------------ */
+
+.cabecera {
+    -fx-background-color: -chocolate;
+    -fx-padding: 14 22;
+    -fx-spacing: 14;
+    -fx-alignment: baseline-left;
+}
+
+.marca {
+    -fx-font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -crema;
+}
+
+.lema {
+    -fx-text-fill: -vainilla;
+    -fx-font-size: 14px;
+}
+
+.conexion {
+    -fx-text-fill: -vainilla;
+    -fx-font-size: 12px;
+    -fx-opacity: 0.85;
+}
+
+/* --- Pestanas ------------------------------------------------------------ */
+
+.pestanas > .tab-header-area {
+    -fx-padding: 10 16 0 16;
+}
+
+.pestanas > .tab-header-area > .tab-header-background {
+    -fx-background-color: -crema;
+}
+
+.pestanas .tab {
+    -fx-background-color: transparent;
+    -fx-padding: 6 16;
+    -fx-background-radius: 8 8 0 0;
+}
+
+.pestanas .tab:selected {
+    -fx-background-color: -papel;
+    -fx-border-color: -borde;
+    -fx-border-width: 1 1 0 1;
+    -fx-border-radius: 8 8 0 0;
+}
+
+.pestanas .tab .tab-label {
+    -fx-text-fill: -chocolate-suave;
+    -fx-font-size: 14px;
+}
+
+.pestanas .tab:selected .tab-label {
+    -fx-text-fill: -chocolate;
+    -fx-font-weight: bold;
+}
+
+.pestanas .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+/* --- Pantallas ----------------------------------------------------------- */
+
+.pantalla {
+    -fx-background-color: -papel;
+    -fx-padding: 16;
+}
+
+.tarjeta {
+    -fx-spacing: 8;
+    -fx-padding: 14;
+    -fx-background-color: -papel;
+    -fx-border-color: -borde;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.pantalla > .tarjeta,
+.pantalla > VBox.tarjeta {
+    -fx-margin: 0;
+}
+
+.tablas {
+    -fx-spacing: 14;
+    -fx-padding: 14 0 0 0;
+}
+
+.titulo-seccion {
+    -fx-font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.ayuda {
+    -fx-text-fill: -chocolate-suave;
+    -fx-font-size: 12px;
+}
+
+.fila-campo {
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+.campo-precio {
+    -fx-font-size: 16px;
+    -fx-alignment: center-right;
+}
+
+.campo-precio:modificado,
+.text-field:modificado {
+    -fx-background-color: -fresa, -fresa-clara;
+}
+
+.valor-anterior {
+    -fx-text-fill: -chocolate-suave;
+    -fx-font-style: italic;
+}
+
+/* --- Tablas -------------------------------------------------------------- */
+
+.table-view {
+    -fx-background-color: -borde, -papel;
+    -fx-background-radius: 8;
+    -fx-padding: 1;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -crema;
+    -fx-background-radius: 8 8 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -borde transparent;
+    -fx-size: 32;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -chocolate-suave;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+}
+
+.table-row-cell {
+    -fx-background-color: -papel;
+    -fx-border-color: transparent transparent #f1e7d9 transparent;
+    -fx-cell-size: 34;
+}
+
+/* Solo el texto propio de las celdas: los botones dentro de una celda
+   conservan su propio color. */
+.table-row-cell > .table-cell > .text {
+    -fx-fill: -chocolate;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: -fresa-clara;
+}
+
+.table-row-cell:modificado {
+    -fx-background-color: -fresa-clara;
+}
+
+.table-row-cell:modificado .columna-numero {
+    -fx-font-weight: bold;
+}
+
+.table-row-cell:modificado > .columna-numero > .text {
+    -fx-fill: -fresa-oscura;
+}
+
+.table-row-cell:agotado > .table-cell > .text {
+    -fx-fill: -chocolate-suave;
+}
+
+.columna-numero {
+    -fx-alignment: center-right;
+    -fx-padding: 0 18 0 0;
+}
+
+/* --- Estado de pedidos --------------------------------------------------- */
+
+.estado {
+    -fx-padding: 2 10;
+    -fx-background-radius: 999;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.estado-recibido       { -fx-background-color: -vainilla;       -fx-text-fill: #6b4e12; }
+.estado-en-preparacion { -fx-background-color: -fresa-clara;    -fx-text-fill: -fresa-oscura; }
+.estado-listo          { -fx-background-color: -pistacho-clara; -fx-text-fill: #34502b; }
+.estado-entregado      { -fx-background-color: #ece6de;         -fx-text-fill: -chocolate-suave; }
+
+/* --- Botones y barra inferior -------------------------------------------- */
+
+.button {
+    -fx-background-color: -borde, -papel;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 999;
+    -fx-padding: 6 16;
+    -fx-text-fill: -chocolate;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -fresa, -papel;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.boton-principal {
+    -fx-background-color: -fresa;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.boton-principal:hover {
+    -fx-background-color: -fresa-oscura;
+}
+
+.boton-agotar {
+    -fx-font-size: 12px;
+    -fx-padding: 3 12;
+}
+
+.boton-reponer {
+    -fx-background-color: #7fa36b;
+    -fx-background-insets: 0;
+    -fx-text-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 12;
+}
+
+.boton-reponer .text {
+    -fx-fill: white;
+}
+
+.boton-reponer:hover {
+    -fx-background-color: #6a8f57;
+}
+
+.barra {
+    -fx-spacing: 10;
+    -fx-padding: 14 0 0 0;
+    -fx-alignment: center-left;
+}
+
+.aviso {
+    -fx-text-fill: -chocolate-suave;
+}
+
+.aviso-error {
+    -fx-text-fill: -fresa-oscura;
+    -fx-font-weight: bold;
+}

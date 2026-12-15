@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Pestana de precios: bola adicional arriba, tres tablas editables, guardar abajo. -->
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.helarte.escritorio.vista.ControladorPrecios"
+            styleClass="pantalla">
+  <top>
+    <VBox styleClass="tarjeta">
+      <Label text="Bola adicional" styleClass="titulo-seccion"/>
+      <HBox styleClass="fila-campo">
+        <TextField fx:id="bolaAdicional" prefColumnCount="9" styleClass="campo-precio"/>
+        <Label fx:id="bolaAdicionalOriginal" styleClass="valor-anterior"/>
+      </HBox>
+      <Label text="Se cobra por cada bola que excede las incluidas en la presentación."
+             styleClass="ayuda" wrapText="true"/>
+    </VBox>
+  </top>
+  <center>
+    <HBox styleClass="tablas">
+      <VBox HBox.hgrow="ALWAYS" styleClass="tarjeta">
+        <Label text="Presentaciones" styleClass="titulo-seccion"/>
+        <TableView fx:id="presentaciones" VBox.vgrow="ALWAYS"/>
+      </VBox>
+      <VBox HBox.hgrow="ALWAYS" styleClass="tarjeta">
+        <Label text="Recargo de sabores" styleClass="titulo-seccion"/>
+        <TableView fx:id="sabores" VBox.vgrow="ALWAYS"/>
+      </VBox>
+      <VBox HBox.hgrow="ALWAYS" styleClass="tarjeta">
+        <Label text="Toppings" styleClass="titulo-seccion"/>
+        <TableView fx:id="toppings" VBox.vgrow="ALWAYS"/>
+      </VBox>
+    </HBox>
+  </center>
+  <bottom>
+    <HBox styleClass="barra">
+      <Label fx:id="aviso" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="aviso" wrapText="true"/>
+      <Button fx:id="recargar" text="Recargar" onAction="#cargar"/>
+      <Button fx:id="guardar" text="Guardar cambios" onAction="#guardar" defaultButton="true"
+              styleClass="boton-principal"/>
+    </HBox>
+  </bottom>
+</BorderPane>
