@@ -21,7 +21,7 @@ esa es la decisión arquitectónica central del proyecto y está explicada en
 ## Requisitos
 
 - Python 3.11 o superior
-- JDK 17 o superior (a partir del paso 6)
+- JDK 17 o superior (a partir del paso 6). Maven no hace falta: `escritorio/` trae Maven Wrapper.
 - Android Studio (a partir del paso 7)
 
 ## Cómo ejecutar las pruebas
@@ -57,6 +57,18 @@ uvicorn app.main:app --reload
   primera vez. Para usar otra base, define `HELARTE_BD_URL` (por ejemplo una
   URL de PostgreSQL).
 
+## Consola de escritorio
+
+Con el backend encendido:
+
+```bash
+java -jar releases/helarte-escritorio.jar
+```
+
+La URL de la API se configura sin recompilar: `-Dhelarte.api.url=...`, la
+variable `HELARTE_API_URL` o un archivo `helarte.properties` junto al `.jar`.
+Detalles en [`escritorio/README.md`](escritorio/README.md).
+
 ## Estado de la construcción
 
 La ruta completa está en `docs/ARQUITECTURA.md`. Resumen:
@@ -66,7 +78,7 @@ La ruta completa está en `docs/ARQUITECTURA.md`. Resumen:
 - [x] 3. Persistencia con SQLAlchemy
 - [x] 4. API REST con FastAPI
 - [x] 5. Sitio web
-- [ ] 6. Escritorio en Java
+- [x] 6. Escritorio en Java
 - [ ] 7. Móvil en Kotlin
 - [ ] 8. Empaquetado y cierre
 
