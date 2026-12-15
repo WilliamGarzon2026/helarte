@@ -78,6 +78,23 @@ tiene un `import fastapi` o un `import sqlalchemy`, la arquitectura está rota.
 | Monolito modular | Un despliegue, depuración directa | No se escala un módulo por separado |
 | Capas en el servidor | El dominio se prueba sin levantar nada | Más archivos e indirección |
 | Clientes nativos | Cada entorno usa los gestos de su plataforma | Tres bases de código |
+| Sin Unit of Work en `PUT /api/tarifas` | Repositorios simples, sin coordinar transacciones entre ellos | Un fallo a mitad de escritura deja el cambio aplicado en parte |
+
+#### Escritura de tarifas sin Unit of Work
+
+`PUT /api/tarifas` valida que existan **todos** los ids antes de escribir: un
+id inexistente se rechaza con 404 sin haber cambiado ninguna tarifa. Pero una
+vez validado, cada tarifa se guarda por separado, en su propia transacción. Si
+la base fallara a mitad de la escritura (disco lleno, corte de energía), el
+cambio quedaría aplicado en parte.
+
+Es una decisión evaluada, no un olvido. Un Unit of Work que agrupe todas las
+escrituras en una sola transacción haría que los repositorios dejaran de
+confirmar por su cuenta y obligaría a coordinarlos desde la capa de
+aplicación. El costo no se justifica: las tarifas las edita un único
+administrador desde un solo terminal, no hay escrituras concurrentes que se
+crucen, y un cambio parcial se corrige reenviando el mismo `PUT`, que es
+idempotente.
 
 ### Lo que se descartó
 
@@ -168,5 +185,6 @@ POST   /api/pedidos
 GET    /api/pedidos?estado=    → cola para el móvil
 PATCH  /api/pedidos/{codigo}   → avanzar estado
 PATCH  /api/sabores/{id}       → marcar disponible o agotado
+GET    /api/tarifas            → tarifas vigentes, para mostrarlas antes de editar
 PUT    /api/tarifas            → administración, desde el escritorio
 ```
