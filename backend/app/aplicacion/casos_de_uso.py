@@ -7,7 +7,7 @@ de HTTP ni de SQL; solo conoce las interfaces que define el dominio.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 
 from app.dominio import (
@@ -65,6 +65,15 @@ class ServicioCatalogo:
     def toppings(self, solo_disponibles: bool = False) -> list[Topping]:
         """Los toppings; con `solo_disponibles`, la carta que ve el cliente."""
         return self._catalogo.listar_toppings(solo_disponibles)
+
+    def cambiar_disponibilidad_sabor(self, id: int, disponible: bool) -> Sabor:
+        """Marca un sabor como agotado o lo repone. Lo usa el empleado desde el movil."""
+        sabor = self._catalogo.obtener_sabor(id)
+        if sabor is None:
+            raise NoEncontrado("sabor", id)
+        actualizado = replace(sabor, disponible=disponible)
+        self._catalogo.guardar_sabor(actualizado)
+        return actualizado
 
 
 class ServicioCotizacion:
@@ -146,3 +155,79 @@ class ServicioPedidos:
         pedido.avanzar_a(destino)
         self._pedidos.guardar(pedido)
         return pedido
+
+
+@dataclass(frozen=True)
+class VistaTarifas:
+    """Todo lo que determina un precio, reunido para la pantalla de administracion."""
+
+    precio_bola_adicional: Decimal
+    presentaciones: list[Presentacion]
+    sabores: list[Sabor]
+    toppings: list[Topping]
+
+
+@dataclass(frozen=True)
+class CambioDeTarifas:
+    """Las tarifas a modificar. Lo que no aparece en los diccionarios no cambia.
+
+    Cada diccionario va de id a nuevo valor: precio base, recargo o precio.
+    """
+
+    precio_bola_adicional: Decimal
+    precios_base: dict[int, Decimal] = field(default_factory=dict)
+    recargos: dict[int, Decimal] = field(default_factory=dict)
+    precios_toppings: dict[int, Decimal] = field(default_factory=dict)
+
+
+class ServicioTarifas:
+    """Consulta y modificacion de tarifas. Lo usa el administrador desde el escritorio."""
+
+    def __init__(self, repositorios: Repositorios) -> None:
+        self._catalogo = repositorios.catalogo
+        self._tarifas = repositorios.tarifas
+
+    def consultar(self) -> VistaTarifas:
+        """Las tarifas vigentes."""
+        return VistaTarifas(
+            precio_bola_adicional=self._tarifas.precio_bola_adicional(),
+            presentaciones=self._catalogo.listar_presentaciones(),
+            sabores=self._catalogo.listar_sabores(),
+            toppings=self._catalogo.listar_toppings(),
+        )
+
+    def actualizar(self, cambio: CambioDeTarifas) -> VistaTarifas:
+        """Aplica el cambio y devuelve las tarifas resultantes.
+
+        Primero busca TODO lo que se va a modificar y solo despues escribe: si
+        un id no existe se lanza NoEncontrado sin haber cambiado ninguna tarifa.
+        """
+        presentaciones = [
+            replace(self._existente("presentacion", self._catalogo.obtener_presentacion, id), precio_base=precio)
+            for id, precio in cambio.precios_base.items()
+        ]
+        sabores = [
+            replace(self._existente("sabor", self._catalogo.obtener_sabor, id), recargo=recargo)
+            for id, recargo in cambio.recargos.items()
+        ]
+        toppings = [
+            replace(self._existente("topping", self._catalogo.obtener_topping, id), precio=precio)
+            for id, precio in cambio.precios_toppings.items()
+        ]
+
+        self._tarifas.guardar_precio_bola_adicional(cambio.precio_bola_adicional)
+        for presentacion in presentaciones:
+            self._catalogo.guardar_presentacion(presentacion)
+        for sabor in sabores:
+            self._catalogo.guardar_sabor(sabor)
+        for topping in toppings:
+            self._catalogo.guardar_topping(topping)
+        return self.consultar()
+
+    @staticmethod
+    def _existente(entidad: str, buscar, id: int):
+        """Devuelve lo que encuentre `buscar(id)`, o lanza NoEncontrado."""
+        encontrado = buscar(id)
+        if encontrado is None:
+            raise NoEncontrado(entidad, id)
+        return encontrado

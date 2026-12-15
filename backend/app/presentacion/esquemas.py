@@ -151,6 +151,85 @@ class PedidoSalida(BaseModel):
         )
 
 
+# --- Administracion -------------------------------------------------------
+
+PrecioNoNegativo = Annotated[Decimal, Field(ge=0)]
+"""Un valor en pesos que llega desde un cliente: nunca negativo."""
+
+
+class DisponibilidadEntrada(BaseModel):
+    """Marca un sabor como agotado (`false`) o lo repone (`true`)."""
+
+    disponible: bool
+
+
+class PrecioBaseEntrada(BaseModel):
+    """Nuevo precio base de una presentacion."""
+
+    id: int
+    precio_base: PrecioNoNegativo
+
+
+class RecargoEntrada(BaseModel):
+    """Nuevo recargo de un sabor."""
+
+    id: int
+    recargo: PrecioNoNegativo
+
+
+class PrecioToppingEntrada(BaseModel):
+    """Nuevo precio de un topping."""
+
+    id: int
+    precio: PrecioNoNegativo
+
+
+class TarifasEntrada(BaseModel):
+    """Tarifas a modificar.
+
+    `precio_bola_adicional` es obligatorio. En las listas solo van los
+    productos que cambian; los que no aparecen conservan su valor.
+    """
+
+    precio_bola_adicional: PrecioNoNegativo
+    presentaciones: list[PrecioBaseEntrada] = Field(default_factory=list)
+    sabores: list[RecargoEntrada] = Field(default_factory=list)
+    toppings: list[PrecioToppingEntrada] = Field(default_factory=list)
+
+
+class PrecioBaseSalida(_DesdeEntidad):
+    """Una presentacion con su precio base."""
+
+    id: int
+    nombre: str
+    precio_base: Dinero
+
+
+class RecargoSalida(_DesdeEntidad):
+    """Un sabor con su recargo."""
+
+    id: int
+    nombre: str
+    recargo: Dinero
+
+
+class PrecioToppingSalida(_DesdeEntidad):
+    """Un topping con su precio."""
+
+    id: int
+    nombre: str
+    precio: Dinero
+
+
+class TarifasSalida(_DesdeEntidad):
+    """Todas las tarifas vigentes, para la pantalla de administracion."""
+
+    precio_bola_adicional: Dinero
+    presentaciones: list[PrecioBaseSalida]
+    sabores: list[RecargoSalida]
+    toppings: list[PrecioToppingSalida]
+
+
 class ErrorSalida(BaseModel):
     """Cuerpo de las respuestas de error de negocio."""
 

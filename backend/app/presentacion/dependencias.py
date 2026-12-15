@@ -17,6 +17,7 @@ from app.aplicacion.casos_de_uso import (
     ServicioCatalogo,
     ServicioCotizacion,
     ServicioPedidos,
+    ServicioTarifas,
 )
 
 
@@ -44,6 +45,12 @@ def servicio_pedidos(repositorios: RepositoriosDep) -> ServicioPedidos:
     return ServicioPedidos(repositorios)
 
 
+def servicio_tarifas(repositorios: RepositoriosDep) -> ServicioTarifas:
+    """El caso de uso de administracion de tarifas."""
+    return ServicioTarifas(repositorios)
+
+
 CatalogoDep = Annotated[ServicioCatalogo, Depends(servicio_catalogo)]
 CotizacionDep = Annotated[ServicioCotizacion, Depends(servicio_cotizacion)]
 PedidosDep = Annotated[ServicioPedidos, Depends(servicio_pedidos)]
+TarifasDep = Annotated[ServicioTarifas, Depends(servicio_tarifas)]

@@ -9,19 +9,22 @@ from __future__ import annotations
 
 from fastapi import APIRouter, status
 
-from app.aplicacion.casos_de_uso import SolicitudHelado
+from app.aplicacion.casos_de_uso import CambioDeTarifas, SolicitudHelado
 from app.dominio import EstadoPedido
 
-from .dependencias import CatalogoDep, CotizacionDep, PedidosDep
+from .dependencias import CatalogoDep, CotizacionDep, PedidosDep, TarifasDep
 from .esquemas import (
     CambioDeEstadoEntrada,
     CotizacionSalida,
+    DisponibilidadEntrada,
     ErrorSalida,
     HeladoEntrada,
     PedidoEntrada,
     PedidoSalida,
     PresentacionSalida,
     SaborSalida,
+    TarifasEntrada,
+    TarifasSalida,
     ToppingSalida,
 )
 
@@ -146,3 +149,49 @@ def avanzar_pedido(
     """
     destino = cambio.estado if cambio else None
     return PedidoSalida.desde(pedidos.avanzar(codigo, destino))
+
+
+# --- Administracion -------------------------------------------------------
+
+
+@router.patch(
+    "/sabores/{id}",
+    response_model=SaborSalida,
+    responses={404: {"model": ErrorSalida, "description": "No existe un sabor con ese id"}},
+    tags=["administracion"],
+    summary="Marcar un sabor agotado o disponible",
+)
+def cambiar_disponibilidad_sabor(id: int, entrada: DisponibilidadEntrada, catalogo: CatalogoDep):
+    """Lo usa el empleado desde el movil. Un sabor agotado sale de la carta web
+    (`GET /api/sabores?solo_disponibles=true`) y no se puede cotizar ni pedir."""
+    return catalogo.cambiar_disponibilidad_sabor(id, entrada.disponible)
+
+
+@router.get(
+    "/tarifas",
+    response_model=TarifasSalida,
+    tags=["administracion"],
+    summary="Consultar tarifas",
+)
+def consultar_tarifas(tarifas: TarifasDep):
+    """Todo lo que interviene en un precio: bola adicional, bases, recargos y toppings."""
+    return tarifas.consultar()
+
+
+@router.put(
+    "/tarifas",
+    response_model=TarifasSalida,
+    responses={404: {"model": ErrorSalida, "description": "Algun id no existe; no se cambio nada"}},
+    tags=["administracion"],
+    summary="Actualizar tarifas",
+)
+def actualizar_tarifas(entrada: TarifasEntrada, tarifas: TarifasDep):
+    """Lo usa el administrador desde el escritorio. El cambio rige desde la
+    siguiente cotizacion; los pedidos ya registrados conservan su precio."""
+    cambio = CambioDeTarifas(
+        precio_bola_adicional=entrada.precio_bola_adicional,
+        precios_base={p.id: p.precio_base for p in entrada.presentaciones},
+        recargos={s.id: s.recargo for s in entrada.sabores},
+        precios_toppings={t.id: t.precio for t in entrada.toppings},
+    )
+    return tarifas.actualizar(cambio)
