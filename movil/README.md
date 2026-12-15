@@ -168,7 +168,6 @@ pruebas usan un servidor HTTP simulado y un almacén de URL en memoria.
 ## Criterio para darlo por terminado
 
 Marcar un sabor como agotado desde el celular y verlo desaparecer de la carta
-web al recargar. Verificado con el repositorio de la app corriendo en el PC
-contra la API real por la IP de la red local: al agotar Chocolate,
-`GET /api/sabores?solo_disponibles=true` deja de incluirlo. Falta repetirlo
-desde un celular físico.
+web al recargar. **Verificado en un celular real**: Infinix X6853 con
+Android 16, APK instalado con `adb install`, conectado al backend por la IP de
+la red local; el sabor agotado desde el teléfono desapareció de la carta web.
