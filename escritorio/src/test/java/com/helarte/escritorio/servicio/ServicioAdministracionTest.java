@@ -352,6 +352,24 @@ class ServicioAdministracionTest {
     }
 
     @Test
+    @DisplayName("Las peticiones no intentan pasar a HTTP/2: uvicorn responde 400 a los PUT y PATCH que lo piden")
+    void sinNegociacionHttp2() {
+        // Regresion: el HttpClient de Java usa HTTP/2 por defecto y, sobre
+        // http:// sin TLS, manda "Upgrade: h2c". Uvicorn no lo soporta y
+        // rechaza con 400 las peticiones con cuerpo. Se detecto al probar la
+        // consola contra el backend real.
+        servidor.responder("PATCH", "/api/sabores/3", 200, """
+                {"id": 3, "nombre": "Pistacho", "categoria": "premium", "recargo": 2500, "disponible": false}
+                """);
+
+        servicio.cambiarDisponibilidad(3, false);
+
+        var cabeceras = servidor.ultima().cabeceras();
+        assertNull(cabeceras.getFirst("Upgrade"), "No debe pedir Upgrade: " + cabeceras.getFirst("Upgrade"));
+        assertNull(cabeceras.getFirst("HTTP2-Settings"));
+    }
+
+    @Test
     @DisplayName("Todas las peticiones piden JSON y las que llevan cuerpo lo declaran")
     void cabeceras() {
         servidor.responder("PUT", "/api/tarifas", 200, TARIFAS);
