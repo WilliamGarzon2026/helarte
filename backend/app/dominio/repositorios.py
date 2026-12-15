@@ -14,7 +14,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from decimal import Decimal
 
-from .modelos import Presentacion, Sabor, Topping
+from .modelos import EstadoPedido, Pedido, Presentacion, Sabor, Topping
 
 
 class RepositorioCatalogo(ABC):
@@ -67,3 +67,23 @@ class RepositorioTarifas(ABC):
     @abstractmethod
     def guardar_precio_bola_adicional(self, precio: Decimal) -> None:
         """Cambia el precio de la bola adicional."""
+
+
+class RepositorioPedidos(ABC):
+    """Pedidos con sus lineas. Las lineas no cambian despues de creadas."""
+
+    @abstractmethod
+    def siguiente_codigo(self) -> str:
+        """El codigo que le corresponde al proximo pedido, por ejemplo H-0042."""
+
+    @abstractmethod
+    def guardar(self, pedido: Pedido) -> None:
+        """Crea el pedido si es nuevo; si ya existe, actualiza su estado."""
+
+    @abstractmethod
+    def obtener(self, codigo: str) -> Pedido | None:
+        """El pedido con ese codigo, o None si no existe."""
+
+    @abstractmethod
+    def listar(self, estado: EstadoPedido | None = None) -> list[Pedido]:
+        """Los pedidos en orden de llegada; opcionalmente, solo los de un estado."""

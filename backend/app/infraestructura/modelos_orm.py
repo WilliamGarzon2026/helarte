@@ -7,11 +7,12 @@ sentidos. Mantenerlos separados es lo que deja al dominio libre de SQLAlchemy.
 
 from __future__ import annotations
 
+from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, Integer, Numeric, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String
 from sqlalchemy.engine import Dialect
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from sqlalchemy.types import TypeDecorator
 
 
@@ -95,3 +96,87 @@ class TarifaORM(Base):
 
     clave: Mapped[str] = mapped_column(String(50), primary_key=True)
     valor: Mapped[Decimal] = mapped_column(Dinero)
+
+
+# --- Pedidos --------------------------------------------------------------
+#
+# Un pedido tiene lineas; cada linea tiene un helado y su precio congelado.
+# El helado guarda sus sabores y toppings en tablas de asociacion con una
+# columna `posicion`: asi dos bolas de vainilla son dos filas distintas y el
+# orden en que el cliente las eligio se conserva.
+
+
+class PedidoORM(Base):
+    """Tabla de pedidos."""
+
+    __tablename__ = "pedidos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    codigo: Mapped[str] = mapped_column(String(20), unique=True, index=True)
+    estado: Mapped[str] = mapped_column(String(20), index=True)
+    creado_en: Mapped[datetime] = mapped_column(DateTime)
+
+    lineas: Mapped[list["LineaPedidoORM"]] = relationship(
+        order_by="LineaPedidoORM.posicion",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+
+
+class HeladoORM(Base):
+    """Tabla de helados. Solo existen como parte de una linea de pedido."""
+
+    __tablename__ = "helados"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    presentacion_id: Mapped[int] = mapped_column(ForeignKey("presentaciones.id"))
+
+    presentacion: Mapped[PresentacionORM] = relationship(lazy="selectin")
+    sabores: Mapped[list["HeladoSaborORM"]] = relationship(
+        order_by="HeladoSaborORM.posicion",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+    toppings: Mapped[list["HeladoToppingORM"]] = relationship(
+        order_by="HeladoToppingORM.posicion",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+
+
+class LineaPedidoORM(Base):
+    """Tabla de lineas de pedido. Aqui se congela el precio."""
+
+    __tablename__ = "lineas_pedido"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    pedido_id: Mapped[int] = mapped_column(ForeignKey("pedidos.id"), index=True)
+    posicion: Mapped[int] = mapped_column(Integer)
+    helado_id: Mapped[int] = mapped_column(ForeignKey("helados.id"))
+    precio: Mapped[Decimal] = mapped_column(Dinero)
+
+    helado: Mapped[HeladoORM] = relationship(cascade="all", lazy="selectin")
+
+
+class HeladoSaborORM(Base):
+    """Una bola de un helado: una fila por bola, aunque se repita el sabor."""
+
+    __tablename__ = "helado_sabores"
+
+    helado_id: Mapped[int] = mapped_column(ForeignKey("helados.id"), primary_key=True)
+    posicion: Mapped[int] = mapped_column(Integer, primary_key=True)
+    sabor_id: Mapped[int] = mapped_column(ForeignKey("sabores.id"))
+
+    sabor: Mapped[SaborORM] = relationship(lazy="selectin")
+
+
+class HeladoToppingORM(Base):
+    """Un topping de un helado, en el orden en que se eligio."""
+
+    __tablename__ = "helado_toppings"
+
+    helado_id: Mapped[int] = mapped_column(ForeignKey("helados.id"), primary_key=True)
+    posicion: Mapped[int] = mapped_column(Integer, primary_key=True)
+    topping_id: Mapped[int] = mapped_column(ForeignKey("toppings.id"))
+
+    topping: Mapped[ToppingORM] = relationship(lazy="selectin")

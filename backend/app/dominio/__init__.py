@@ -18,7 +18,7 @@ from .modelos import (
     Topping,
 )
 from .precios import MotorDePrecios
-from .repositorios import RepositorioCatalogo, RepositorioTarifas
+from .repositorios import RepositorioCatalogo, RepositorioPedidos, RepositorioTarifas
 
 __all__ = [
     "CategoriaSabor",
@@ -32,6 +32,7 @@ __all__ = [
     "Pedido",
     "Presentacion",
     "RepositorioCatalogo",
+    "RepositorioPedidos",
     "RepositorioTarifas",
     "Sabor",
     "SaborNoDisponible",
