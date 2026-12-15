@@ -112,7 +112,7 @@ class TestErroresDeDominioComoHTTP:
 
         assert respuesta.status_code == 409
         assert respuesta.json()["codigo"] == "SaborNoDisponible"
-        assert "Maracuya" in respuesta.json()["detail"]
+        assert respuesta.json()["detail"] == "El sabor 'Maracuyá' no está disponible"
 
     def test_topping_agotado_es_409(self, cliente):
         respuesta = cliente.post(
@@ -122,6 +122,7 @@ class TestErroresDeDominioComoHTTP:
 
         assert respuesta.status_code == 409
         assert respuesta.json()["codigo"] == "ToppingNoDisponible"
+        assert respuesta.json()["detail"] == "El topping 'Salsa de arequipe' no está disponible"
 
     def test_exceder_el_maximo_de_bolas_es_422(self, cliente):
         respuesta = cliente.post(
@@ -130,6 +131,7 @@ class TestErroresDeDominioComoHTTP:
 
         assert respuesta.status_code == 422
         assert respuesta.json()["codigo"] == "ExcedeMaximoDeBolas"
+        assert respuesta.json()["detail"] == "Se pidieron 3 bolas y el máximo de la presentación es 2"
 
     def test_helado_sin_sabores_es_422(self, cliente):
         respuesta = cliente.post("/api/cotizar", json={"presentacion_id": 1, "sabores": []})
@@ -150,6 +152,11 @@ class TestErroresDeDominioComoHTTP:
 
         assert respuesta.status_code == 404
         assert respuesta.json()["codigo"] == "NoEncontrado"
+
+    def test_el_mensaje_de_presentacion_inexistente_lleva_tilde(self, cliente):
+        respuesta = cliente.post("/api/cotizar", json={"presentacion_id": 99, "sabores": [1]})
+
+        assert respuesta.json()["detail"] == "No existe presentación con identificador '99'"
 
     def test_un_cuerpo_mal_formado_es_422_de_validacion(self, cliente):
         respuesta = cliente.post("/api/cotizar", json={"sabores": "vainilla"})

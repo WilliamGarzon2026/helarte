@@ -118,7 +118,7 @@ class TestConsultasDelCatalogo:
         sabores = [s.nombre for s in catalogo.listar_sabores(solo_disponibles=True)]
         toppings = [t.nombre for t in catalogo.listar_toppings(solo_disponibles=True)]
 
-        assert "Maracuya" not in sabores
+        assert "Maracuyá" not in sabores
         assert "Salsa de arequipe" not in toppings
         assert len(sabores) == 3
         assert len(toppings) == 3

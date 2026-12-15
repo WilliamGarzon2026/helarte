@@ -71,7 +71,7 @@ def pistacho() -> Sabor:
 def maracuya_agotado() -> Sabor:
     return Sabor(
         id=4,
-        nombre="Maracuya",
+        nombre="Maracuyá",
         categoria=CategoriaSabor.ESTANDAR,
         disponible=False,
     )

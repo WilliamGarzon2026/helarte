@@ -46,7 +46,7 @@ class TestCarta:
     def test_los_agotados_no_aparecen_en_la_carta(self, cliente):
         html = cliente.get("/").text
 
-        assert "Maracuya" not in html
+        assert "Maracuyá" not in html
         assert "Salsa de arequipe" not in html
 
     def test_agotar_un_sabor_lo_retira_de_la_carta(self, cliente):
@@ -59,7 +59,7 @@ class TestCarta:
     def test_reponer_un_sabor_lo_devuelve_a_la_carta(self, cliente):
         cliente.patch("/api/sabores/4", json={"disponible": True})
 
-        assert "Maracuya" in cliente.get("/").text
+        assert "Maracuyá" in cliente.get("/").text
 
     def test_los_precios_se_muestran_en_pesos(self, cliente):
         html = cliente.get("/").text

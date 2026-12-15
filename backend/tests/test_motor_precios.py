@@ -107,7 +107,7 @@ class TestValidaciones:
         with pytest.raises(SaborNoDisponible) as error:
             motor.cotizar(helado)
 
-        assert error.value.nombre == "Maracuya"
+        assert error.value.nombre == "Maracuyá"
 
     def test_topping_no_disponible_es_rechazado(
         self, motor, vaso_doble, vainilla, chocolate, arequipe_agotado
