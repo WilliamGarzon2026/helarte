@@ -14,7 +14,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from decimal import Decimal
 
-from .modelos import EstadoPedido, Pedido, Presentacion, Sabor, Topping
+from .modelos import CategoriaSabor, EstadoPedido, Pedido, Presentacion, Sabor, Topping
 
 
 class RepositorioCatalogo(ABC):
@@ -55,6 +55,16 @@ class RepositorioCatalogo(ABC):
     @abstractmethod
     def guardar_topping(self, topping: Topping) -> None:
         """Actualiza un topping existente (precio, disponibilidad, etc.)."""
+
+    @abstractmethod
+    def agregar_sabor(
+        self, nombre: str, categoria: CategoriaSabor, recargo: Decimal, disponible: bool
+    ) -> Sabor:
+        """Crea un sabor nuevo y lo devuelve con el id que le asigno el almacen."""
+
+    @abstractmethod
+    def agregar_topping(self, nombre: str, precio: Decimal, disponible: bool) -> Topping:
+        """Crea un topping nuevo y lo devuelve con el id que le asigno el almacen."""
 
 
 class RepositorioTarifas(ABC):

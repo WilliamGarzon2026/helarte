@@ -11,11 +11,13 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal
 
 from app.dominio import (
+    CategoriaSabor,
     EstadoPedido,
     Helado,
     LineaPedido,
     MotorDePrecios,
     NoEncontrado,
+    NombreDuplicado,
     Pedido,
     Presentacion,
     RepositorioCatalogo,
@@ -74,6 +76,32 @@ class ServicioCatalogo:
         actualizado = replace(sabor, disponible=disponible)
         self._catalogo.guardar_sabor(actualizado)
         return actualizado
+
+    def crear_sabor(
+        self,
+        nombre: str,
+        categoria: CategoriaSabor,
+        recargo: Decimal = Decimal("0"),
+        disponible: bool = True,
+    ) -> Sabor:
+        """Agrega un sabor al catalogo. Lo usa el administrador desde el escritorio."""
+        nombre = nombre.strip()
+        _rechazar_repetido("sabor", nombre, self._catalogo.listar_sabores())
+        return self._catalogo.agregar_sabor(nombre, categoria, recargo, disponible)
+
+    def crear_topping(self, nombre: str, precio: Decimal, disponible: bool = True) -> Topping:
+        """Agrega un topping al catalogo. Lo usa el administrador desde el escritorio."""
+        nombre = nombre.strip()
+        _rechazar_repetido("topping", nombre, self._catalogo.listar_toppings())
+        return self._catalogo.agregar_topping(nombre, precio, disponible)
+
+
+def _rechazar_repetido(entidad: str, nombre: str, existentes: list[Sabor] | list[Topping]) -> None:
+    """Lanza NombreDuplicado si ya hay uno con ese nombre, sin mirar mayusculas."""
+    clave = nombre.casefold()
+    for existente in existentes:
+        if existente.nombre.strip().casefold() == clave:
+            raise NombreDuplicado(entidad, existente.nombre)
 
 
 class ServicioCotizacion:

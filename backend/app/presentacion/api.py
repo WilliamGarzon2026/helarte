@@ -22,9 +22,11 @@ from .esquemas import (
     PedidoEntrada,
     PedidoSalida,
     PresentacionSalida,
+    SaborEntrada,
     SaborSalida,
     TarifasEntrada,
     TarifasSalida,
+    ToppingEntrada,
     ToppingSalida,
 )
 
@@ -165,6 +167,34 @@ def cambiar_disponibilidad_sabor(id: int, entrada: DisponibilidadEntrada, catalo
     """Lo usa el empleado desde el movil. Un sabor agotado sale de la carta web
     (`GET /api/sabores?solo_disponibles=true`) y no se puede cotizar ni pedir."""
     return catalogo.cambiar_disponibilidad_sabor(id, entrada.disponible)
+
+
+@router.post(
+    "/sabores",
+    response_model=SaborSalida,
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"model": ErrorSalida, "description": "Ya existe un sabor con ese nombre"}},
+    tags=["administracion"],
+    summary="Crear un sabor",
+)
+def crear_sabor(entrada: SaborEntrada, catalogo: CatalogoDep):
+    """Lo usa el administrador desde el escritorio. Si llega disponible, entra
+    de inmediato a la carta web. El nombre no puede repetirse (sin distinguir
+    mayusculas)."""
+    return catalogo.crear_sabor(entrada.nombre, entrada.categoria, entrada.recargo, entrada.disponible)
+
+
+@router.post(
+    "/toppings",
+    response_model=ToppingSalida,
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"model": ErrorSalida, "description": "Ya existe un topping con ese nombre"}},
+    tags=["administracion"],
+    summary="Crear un topping",
+)
+def crear_topping(entrada: ToppingEntrada, catalogo: CatalogoDep):
+    """Lo usa el administrador desde el escritorio. El nombre no puede repetirse."""
+    return catalogo.crear_topping(entrada.nombre, entrada.precio, entrada.disponible)
 
 
 @router.get(

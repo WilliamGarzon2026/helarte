@@ -50,6 +50,19 @@ class NoEncontrado(ErrorDeDominio):
         super().__init__(f"No existe {entidad} con identificador '{identificador}'")
 
 
+class NombreDuplicado(ErrorDeDominio):
+    """Se intento crear un sabor o topping con un nombre que ya esta en el catalogo.
+
+    La comparacion no distingue mayusculas ni espacios en los extremos: en la
+    carta "Vainilla" y " vainilla" serian el mismo sabor.
+    """
+
+    def __init__(self, entidad: str, nombre: str) -> None:
+        self.entidad = entidad
+        self.nombre = nombre
+        super().__init__(f"Ya existe un {entidad} llamado '{nombre}'")
+
+
 class TransicionDeEstadoInvalida(ErrorDeDominio, ValueError):
     """Se intento mover un pedido hacia atras, o avanzar uno ya entregado.
 

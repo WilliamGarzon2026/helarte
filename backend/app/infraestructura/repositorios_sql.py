@@ -171,6 +171,24 @@ class RepositorioCatalogoSQL(RepositorioCatalogo):
         fila.disponible = topping.disponible
         self._sesion.commit()
 
+    def agregar_sabor(
+        self, nombre: str, categoria: CategoriaSabor, recargo: Decimal, disponible: bool
+    ) -> Sabor:
+        """Inserta la fila y confirma; la base asigna el id."""
+        fila = SaborORM(
+            nombre=nombre, categoria=categoria.value, recargo=recargo, disponible=disponible
+        )
+        self._sesion.add(fila)
+        self._sesion.commit()
+        return sabor_a_dominio(fila)
+
+    def agregar_topping(self, nombre: str, precio: Decimal, disponible: bool) -> Topping:
+        """Inserta la fila y confirma; la base asigna el id."""
+        fila = ToppingORM(nombre=nombre, precio=precio, disponible=disponible)
+        self._sesion.add(fila)
+        self._sesion.commit()
+        return topping_a_dominio(fila)
+
     def _fila_existente(self, modelo, id: int):
         """Busca la fila a actualizar. Guardar no crea productos nuevos."""
         fila = self._sesion.get(modelo, id)

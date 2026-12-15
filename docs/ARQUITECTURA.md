@@ -187,6 +187,8 @@ POST   /api/cotizar            → recibe un helado, devuelve el precio
 POST   /api/pedidos
 GET    /api/pedidos?estado=    → cola para el móvil
 PATCH  /api/pedidos/{codigo}   → avanzar estado
+POST   /api/sabores            → administración: crear un sabor (409 si el nombre ya existe)
+POST   /api/toppings           → administración: crear un topping
 PATCH  /api/sabores/{id}       → marcar disponible o agotado
 GET    /api/tarifas            → tarifas vigentes, para mostrarlas antes de editar
 PUT    /api/tarifas            → administración, desde el escritorio

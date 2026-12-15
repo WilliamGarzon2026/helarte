@@ -15,6 +15,7 @@ from app.dominio import (
     ExcedeMaximoDeBolas,
     HeladoSinSabores,
     NoEncontrado,
+    NombreDuplicado,
     SaborNoDisponible,
     ToppingNoDisponible,
     TransicionDeEstadoInvalida,
@@ -28,6 +29,7 @@ CODIGOS_HTTP: list[tuple[type[ErrorDeDominio], int]] = [
     (SaborNoDisponible, 409),
     (ToppingNoDisponible, 409),
     (TransicionDeEstadoInvalida, 409),
+    (NombreDuplicado, 409),
     # La peticion esta bien formada, pero el helado viola una regla de negocio.
     (HeladoSinSabores, 422),
     (ExcedeMaximoDeBolas, 422),

@@ -10,7 +10,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, StringConstraints
 
 from app.dominio import CategoriaSabor, EstadoPedido, LineaPedido, Pedido
 
@@ -161,6 +161,27 @@ class DisponibilidadEntrada(BaseModel):
     """Marca un sabor como agotado (`false`) o lo repone (`true`)."""
 
     disponible: bool
+
+
+NombreDeCatalogo = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+"""Nombre de un sabor o topping: sin espacios sobrantes, ni vacio ni mas largo que la columna."""
+
+
+class SaborEntrada(BaseModel):
+    """Un sabor nuevo. El recargo es cero si no se indica, como en los estandar."""
+
+    nombre: NombreDeCatalogo
+    categoria: CategoriaSabor
+    recargo: PrecioNoNegativo = Decimal("0")
+    disponible: bool = True
+
+
+class ToppingEntrada(BaseModel):
+    """Un topping nuevo."""
+
+    nombre: NombreDeCatalogo
+    precio: PrecioNoNegativo
+    disponible: bool = True
 
 
 class PrecioBaseEntrada(BaseModel):
