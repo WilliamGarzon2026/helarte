@@ -22,7 +22,10 @@ esa es la decisión arquitectónica central del proyecto y está explicada en
 
 - Python 3.11 o superior
 - JDK 17 o superior (a partir del paso 6). Maven no hace falta: `escritorio/` trae Maven Wrapper.
-- Android Studio (a partir del paso 7)
+- Android SDK de línea de comandos (a partir del paso 7): `platform-tools`,
+  `platforms;android-34`, `platforms;android-35` y `build-tools;35.0.0`, con
+  `ANDROID_HOME` definido. Android Studio no hace falta: `movil/` trae Gradle
+  Wrapper.
 
 ## Cómo ejecutar las pruebas
 
@@ -69,6 +72,19 @@ La URL de la API se configura sin recompilar: `-Dhelarte.api.url=...`, la
 variable `HELARTE_API_URL` o un archivo `helarte.properties` junto al `.jar`.
 Detalles en [`escritorio/README.md`](escritorio/README.md).
 
+## App del empleado (Android)
+
+El APK está en `releases/helarte-movil-debug.apk`. Para que el celular llegue
+a la API, levántala escuchando en la red local:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+En el celular, pestaña **Ajustes**, escribe `http://<IP del PC>:8000` (la
+«Dirección IPv4» que muestra `ipconfig`) y toca **Guardar y probar conexión**.
+Instalación, firewall y compilación en [`movil/README.md`](movil/README.md).
+
 ## Estado de la construcción
 
 La ruta completa está en `docs/ARQUITECTURA.md`. Resumen:
@@ -79,7 +95,7 @@ La ruta completa está en `docs/ARQUITECTURA.md`. Resumen:
 - [x] 4. API REST con FastAPI
 - [x] 5. Sitio web
 - [x] 6. Escritorio en Java
-- [ ] 7. Móvil en Kotlin
+- [x] 7. Móvil en Kotlin
 - [ ] 8. Empaquetado y cierre
 
 ## Estructura
