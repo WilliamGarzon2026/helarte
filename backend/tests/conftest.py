@@ -147,3 +147,21 @@ def sesion(fabrica_sesiones):
     """Una sesion abierta sobre la base de prueba."""
     with fabrica_sesiones() as sesion:
         yield sesion
+
+
+# --- API ------------------------------------------------------------------
+
+
+@pytest.fixture
+def cliente():
+    """Un cliente HTTP contra la aplicacion completa, sobre una base en memoria.
+
+    Entrar al bloque `with` ejecuta el arranque de la aplicacion, que crea las
+    tablas y siembra los datos de ejemplo.
+    """
+    from fastapi.testclient import TestClient
+
+    from app.main import crear_aplicacion
+
+    with TestClient(crear_aplicacion("sqlite://")) as cliente:
+        yield cliente
