@@ -1,0 +1,54 @@
+%% Diagrama de paquetes de backend/app con las dependencias permitidas entre capas.
+%% Las flechas significan "importa". tests/test_reglas_de_capas.py falla si aparece una que no esta aqui.
+flowchart LR
+    subgraph app["backend/app"]
+        direction LR
+        main["main.py<br/><i>raíz de composición</i>"]
+
+        subgraph presentacion["presentacion/"]
+            direction TB
+            api["api.py"]
+            web["web.py"]
+            esquemas["esquemas.py"]
+            errores_http["errores_http.py"]
+            dependencias["dependencias.py"]
+            plantillas["plantillas/ · estaticos/"]
+        end
+
+        subgraph aplicacion["aplicacion/"]
+            casos["casos_de_uso.py"]
+        end
+
+        subgraph dominio["dominio/ ★"]
+            direction TB
+            modelos["modelos.py"]
+            precios["precios.py"]
+            errores["errores.py"]
+            repositorios["repositorios.py<br/><i>interfaces (ABC)</i>"]
+        end
+
+        subgraph infraestructura["infraestructura/"]
+            direction TB
+            repos_sql["repositorios_sql.py"]
+            orm["modelos_orm.py"]
+            bd["base_de_datos.py"]
+            datos["datos_ejemplo.py"]
+            scripts["scripts_sql.py"]
+        end
+    end
+
+    presentacion ==> aplicacion
+    presentacion ==> dominio
+    aplicacion ==> dominio
+    infraestructura ==> dominio
+    main --> presentacion
+    main --> aplicacion
+    main --> infraestructura
+
+    regla["<b>Regla de dependencia</b><br/>dominio/ no importa nada de las otras capas<br/>ni FastAPI ni SQLAlchemy.<br/>aplicacion/ no conoce FastAPI ni SQLAlchemy.<br/>presentacion/ no conoce SQLAlchemy."]
+    regla ~~~ dominio
+
+    classDef nucleo fill:#e6efdf,stroke:#4e7040,color:#3b2418,stroke-width:2px
+    classDef nota fill:#fbf5ec,stroke:#c93f57,color:#3b2418,stroke-dasharray:4 3
+    class dominio nucleo
+    class regla nota

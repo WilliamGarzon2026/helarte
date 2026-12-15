@@ -1,0 +1,39 @@
+%% Diagrama de despliegue: todo corre en la red local de la heladeria.
+flowchart LR
+    subgraph lan["Red Wi-Fi local de la heladería (p. ej. 192.168.0.0/24)"]
+        direction LR
+
+        subgraph pc["PC de la heladería · Windows · IP 192.168.0.29"]
+            direction TB
+            uvicorn["<b>uvicorn</b> · Python 3.11+<br/>escucha en 0.0.0.0:8000<br/>API REST + sitio web"]
+            sqlite[("<b>helarte.db</b><br/>SQLite, archivo local")]
+            jar["<b>helarte-escritorio.jar</b><br/>JRE 17+ · JavaFX incluido<br/>API en http://localhost:8000"]
+            navpc["<b>Navegador</b><br/>http://127.0.0.1:8000/"]
+            firewall{{"Firewall de Windows<br/>entrada TCP 8000 permitida"}}
+
+            uvicorn -- "SQLAlchemy<br/>lectura y escritura" --> sqlite
+            jar -- "HTTP :8000 · JSON<br/>por localhost" --> uvicorn
+            navpc -- "HTTP :8000" --> uvicorn
+            firewall -- "TCP 8000" --> uvicorn
+        end
+
+        subgraph celular["Celular del empleado · Android 8+"]
+            apk["<b>Helarte Mostrador</b><br/>helarte-movil-debug.apk<br/>API: http://192.168.0.29:8000<br/>(se configura en Ajustes)"]
+        end
+
+        subgraph visitante["Celular o PC del cliente"]
+            navcliente["<b>Navegador</b><br/>http://192.168.0.29:8000/"]
+        end
+
+        apk -- "HTTP :8000 · JSON<br/>por Wi-Fi" --> firewall
+        navcliente -- "HTTP :8000<br/>por Wi-Fi" --> firewall
+    end
+
+    classDef equipo fill:#fffdf9,stroke:#6f5446,color:#3b2418
+    classDef servidor fill:#e6efdf,stroke:#4e7040,color:#3b2418,stroke-width:2px
+    classDef datos fill:#f1dfb4,stroke:#6f5446,color:#3b2418
+    classDef borde fill:#fbe3e7,stroke:#c93f57,color:#3b2418
+    class jar,navpc,apk,navcliente equipo
+    class uvicorn servidor
+    class sqlite datos
+    class firewall borde

@@ -62,6 +62,9 @@ no aportan información nueva.
               └─────────────────────┘
 ```
 
+Los diagramas de componentes, paquetes, despliegue y secuencia están en la
+sección [Diagramas](#diagramas), al final de este documento.
+
 ### Regla de dependencia
 
 `presentacion` → `aplicacion` → `dominio`
@@ -188,3 +191,217 @@ PATCH  /api/sabores/{id}       → marcar disponible o agotado
 GET    /api/tarifas            → tarifas vigentes, para mostrarlas antes de editar
 PUT    /api/tarifas            → administración, desde el escritorio
 ```
+
+## Diagramas
+
+Fuentes Mermaid en [`docs/diagramas/`](diagramas/), con su exportación a SVG y PNG. GitHub dibuja los bloques de abajo directamente; el SVG y el PNG sirven para presentaciones o para verlos fuera de GitHub. Cómo regenerarlos: [`diagramas/README.md`](diagramas/README.md).
+
+### 1. Componentes
+
+Los tres clientes, la API con sus cuatro capas y la base de datos. Ningún cliente calcula precios: todos pasan por la capa de presentación, y solo la infraestructura habla SQL.
+
+```mermaid
+%% Diagrama de componentes de Helarte: tres clientes, una API en cuatro capas y la base de datos.
+flowchart TB
+    subgraph clientes["Clientes (no calculan precios: se los piden a la API)"]
+        direction LR
+        web["<b>Sitio web</b><br/>HTML · CSS · JS nativo<br/>carta y armador de helados"]
+        escritorio["<b>Consola de escritorio</b><br/>Java 17 · JavaFX<br/>precios, sabores y cola"]
+        movil["<b>App del empleado</b><br/>Kotlin · Jetpack Compose<br/>cola de pedidos y agotados"]
+    end
+
+    subgraph api["API Helarte · FastAPI (Python)"]
+        direction TB
+        presentacion["<b>Presentación</b><br/>api.py · web.py · esquemas.py · errores_http.py<br/>Routers REST, plantillas Jinja2, errores a HTTP"]
+        aplicacion["<b>Aplicación</b><br/>casos_de_uso.py<br/>ServicioCatalogo · ServicioCotizacion<br/>ServicioPedidos · ServicioTarifas"]
+        dominio["<b>Dominio</b> ★<br/>modelos.py · precios.py · errores.py · repositorios.py<br/>Motor de precios, reglas e interfaces de repositorio"]
+        infraestructura["<b>Infraestructura</b><br/>repositorios_sql.py · modelos_orm.py · base_de_datos.py<br/>Repositorios SQLAlchemy"]
+        main["main.py<br/>raíz de composición"]
+
+        presentacion --> aplicacion
+        aplicacion --> dominio
+        infraestructura -. implementa las interfaces .-> dominio
+        main -. arma .-> presentacion
+        main -. arma .-> infraestructura
+    end
+
+    bd[("<b>Base de datos</b><br/>SQLite: helarte.db<br/>PostgreSQL: cambiando la URL")]
+
+    web -- "HTTP · HTML + JSON<br/>GET / · POST /api/cotizar · POST /api/pedidos" --> presentacion
+    escritorio -- "HTTP · JSON<br/>GET/PUT /api/tarifas · PATCH /api/sabores" --> presentacion
+    movil -- "HTTP · JSON<br/>GET/PATCH /api/pedidos · PATCH /api/sabores" --> presentacion
+    infraestructura -- "SQL" --> bd
+
+    classDef cliente fill:#fbe3e7,stroke:#c93f57,color:#3b2418
+    classDef capa fill:#fffdf9,stroke:#6f5446,color:#3b2418
+    classDef nucleo fill:#e6efdf,stroke:#4e7040,color:#3b2418,stroke-width:2px
+    classDef datos fill:#f1dfb4,stroke:#6f5446,color:#3b2418
+    class web,escritorio,movil cliente
+    class presentacion,aplicacion,infraestructura,main capa
+    class dominio nucleo
+    class bd datos
+```
+
+Archivos: [`1-componentes.mmd`](diagramas/1-componentes.mmd) · [SVG](diagramas/1-componentes.svg) · [PNG](diagramas/1-componentes.png)
+
+### 2. Paquetes
+
+La estructura de `backend/app` y quién importa a quién. Todas las flechas apuntan hacia `dominio/`; `tests/test_reglas_de_capas.py` falla si aparece una que no está aquí.
+
+```mermaid
+%% Diagrama de paquetes de backend/app con las dependencias permitidas entre capas.
+%% Las flechas significan "importa". tests/test_reglas_de_capas.py falla si aparece una que no esta aqui.
+flowchart LR
+    subgraph app["backend/app"]
+        direction LR
+        main["main.py<br/><i>raíz de composición</i>"]
+
+        subgraph presentacion["presentacion/"]
+            direction TB
+            api["api.py"]
+            web["web.py"]
+            esquemas["esquemas.py"]
+            errores_http["errores_http.py"]
+            dependencias["dependencias.py"]
+            plantillas["plantillas/ · estaticos/"]
+        end
+
+        subgraph aplicacion["aplicacion/"]
+            casos["casos_de_uso.py"]
+        end
+
+        subgraph dominio["dominio/ ★"]
+            direction TB
+            modelos["modelos.py"]
+            precios["precios.py"]
+            errores["errores.py"]
+            repositorios["repositorios.py<br/><i>interfaces (ABC)</i>"]
+        end
+
+        subgraph infraestructura["infraestructura/"]
+            direction TB
+            repos_sql["repositorios_sql.py"]
+            orm["modelos_orm.py"]
+            bd["base_de_datos.py"]
+            datos["datos_ejemplo.py"]
+            scripts["scripts_sql.py"]
+        end
+    end
+
+    presentacion ==> aplicacion
+    presentacion ==> dominio
+    aplicacion ==> dominio
+    infraestructura ==> dominio
+    main --> presentacion
+    main --> aplicacion
+    main --> infraestructura
+
+    regla["<b>Regla de dependencia</b><br/>dominio/ no importa nada de las otras capas<br/>ni FastAPI ni SQLAlchemy.<br/>aplicacion/ no conoce FastAPI ni SQLAlchemy.<br/>presentacion/ no conoce SQLAlchemy."]
+    regla ~~~ dominio
+
+    classDef nucleo fill:#e6efdf,stroke:#4e7040,color:#3b2418,stroke-width:2px
+    classDef nota fill:#fbf5ec,stroke:#c93f57,color:#3b2418,stroke-dasharray:4 3
+    class dominio nucleo
+    class regla nota
+```
+
+Archivos: [`2-paquetes.mmd`](diagramas/2-paquetes.mmd) · [SVG](diagramas/2-paquetes.svg) · [PNG](diagramas/2-paquetes.png)
+
+### 3. Despliegue
+
+Dónde corre cada pieza en la heladería. El backend escucha en `0.0.0.0:8000` para que el celular lo alcance por la red Wi-Fi; el `.jar` y el navegador del PC usan `localhost`.
+
+```mermaid
+%% Diagrama de despliegue: todo corre en la red local de la heladeria.
+flowchart LR
+    subgraph lan["Red Wi-Fi local de la heladería (p. ej. 192.168.0.0/24)"]
+        direction LR
+
+        subgraph pc["PC de la heladería · Windows · IP 192.168.0.29"]
+            direction TB
+            uvicorn["<b>uvicorn</b> · Python 3.11+<br/>escucha en 0.0.0.0:8000<br/>API REST + sitio web"]
+            sqlite[("<b>helarte.db</b><br/>SQLite, archivo local")]
+            jar["<b>helarte-escritorio.jar</b><br/>JRE 17+ · JavaFX incluido<br/>API en http://localhost:8000"]
+            navpc["<b>Navegador</b><br/>http://127.0.0.1:8000/"]
+            firewall{{"Firewall de Windows<br/>entrada TCP 8000 permitida"}}
+
+            uvicorn -- "SQLAlchemy<br/>lectura y escritura" --> sqlite
+            jar -- "HTTP :8000 · JSON<br/>por localhost" --> uvicorn
+            navpc -- "HTTP :8000" --> uvicorn
+            firewall -- "TCP 8000" --> uvicorn
+        end
+
+        subgraph celular["Celular del empleado · Android 8+"]
+            apk["<b>Helarte Mostrador</b><br/>helarte-movil-debug.apk<br/>API: http://192.168.0.29:8000<br/>(se configura en Ajustes)"]
+        end
+
+        subgraph visitante["Celular o PC del cliente"]
+            navcliente["<b>Navegador</b><br/>http://192.168.0.29:8000/"]
+        end
+
+        apk -- "HTTP :8000 · JSON<br/>por Wi-Fi" --> firewall
+        navcliente -- "HTTP :8000<br/>por Wi-Fi" --> firewall
+    end
+
+    classDef equipo fill:#fffdf9,stroke:#6f5446,color:#3b2418
+    classDef servidor fill:#e6efdf,stroke:#4e7040,color:#3b2418,stroke-width:2px
+    classDef datos fill:#f1dfb4,stroke:#6f5446,color:#3b2418
+    classDef borde fill:#fbe3e7,stroke:#c93f57,color:#3b2418
+    class jar,navpc,apk,navcliente equipo
+    class uvicorn servidor
+    class sqlite datos
+    class firewall borde
+```
+
+Archivos: [`3-despliegue.mmd`](diagramas/3-despliegue.mmd) · [SVG](diagramas/3-despliegue.svg) · [PNG](diagramas/3-despliegue.png)
+
+### 4. Secuencia: marcar un sabor agotado desde el móvil
+
+El recorrido completo de un cambio: el empleado apaga el interruptor, la API guarda `disponible = false` y, cuando el cliente recarga la carta, la consulta de sabores disponibles ya no lo devuelve. Es el criterio de terminado del paso 7, verificado en un celular real.
+
+```mermaid
+%% Secuencia: el empleado marca un sabor agotado desde el movil y el sabor sale de la carta web.
+sequenceDiagram
+    autonumber
+    actor E as Empleado
+    participant M as App móvil<br/>SaboresViewModel<br/>RepositorioHelarte
+    participant A as API<br/>presentacion/api.py
+    participant S as ServicioCatalogo<br/>aplicacion
+    participant R as RepositorioCatalogoSQL<br/>infraestructura
+    participant BD as Base de datos<br/>SQLite
+    participant W as Sitio web<br/>presentacion/web.py
+    actor C as Cliente<br/>navegador
+
+    rect rgb(251, 227, 231)
+    Note over E,BD: 1. El empleado marca el sabor agotado desde el celular
+    E->>M: Apaga el interruptor de Chocolate
+    M->>A: PATCH /api/sabores/2 {"disponible": false}
+    A->>S: cambiar_disponibilidad_sabor(2, False)
+    S->>R: obtener_sabor(2)
+    R->>BD: SELECT ... FROM sabores WHERE id = 2
+    BD-->>R: Chocolate, disponible = true
+    S->>R: guardar_sabor(Chocolate con disponible = False)
+    R->>BD: UPDATE sabores SET disponible = false WHERE id = 2 y COMMIT
+    S-->>A: Sabor actualizado
+    A-->>M: 200 {"id": 2, "nombre": "Chocolate", "disponible": false}
+    M-->>E: El interruptor queda apagado y dice Agotado
+    end
+
+    Note over M,A: Si la API responde con error o no hay red, el interruptor<br/>vuelve a como estaba y la app muestra el motivo.
+
+    rect rgb(230, 239, 223)
+    Note over BD,C: 2. El cliente recarga la carta web
+    C->>W: GET / (recargar la página)
+    W->>S: sabores(solo_disponibles=True)
+    S->>R: listar_sabores(solo_disponibles=True)
+    R->>BD: SELECT ... FROM sabores WHERE disponible = true
+    BD-->>R: Vainilla, Pistacho
+    R-->>S: [Vainilla, Pistacho]
+    S-->>W: [Vainilla, Pistacho]
+    W-->>C: HTML de la carta sin Chocolate
+    end
+
+    Note over A,BD: Además, cotizar o pedir Chocolate se rechaza con<br/>409 SaborNoDisponible: la regla vive en el dominio, no en la web.
+```
+
+Archivos: [`4-secuencia-sabor-agotado.mmd`](diagramas/4-secuencia-sabor-agotado.mmd) · [SVG](diagramas/4-secuencia-sabor-agotado.svg) · [PNG](diagramas/4-secuencia-sabor-agotado.png)

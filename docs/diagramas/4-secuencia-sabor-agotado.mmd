@@ -1,0 +1,42 @@
+%% Secuencia: el empleado marca un sabor agotado desde el movil y el sabor sale de la carta web.
+sequenceDiagram
+    autonumber
+    actor E as Empleado
+    participant M as App móvil<br/>SaboresViewModel<br/>RepositorioHelarte
+    participant A as API<br/>presentacion/api.py
+    participant S as ServicioCatalogo<br/>aplicacion
+    participant R as RepositorioCatalogoSQL<br/>infraestructura
+    participant BD as Base de datos<br/>SQLite
+    participant W as Sitio web<br/>presentacion/web.py
+    actor C as Cliente<br/>navegador
+
+    rect rgb(251, 227, 231)
+    Note over E,BD: 1. El empleado marca el sabor agotado desde el celular
+    E->>M: Apaga el interruptor de Chocolate
+    M->>A: PATCH /api/sabores/2 {"disponible": false}
+    A->>S: cambiar_disponibilidad_sabor(2, False)
+    S->>R: obtener_sabor(2)
+    R->>BD: SELECT ... FROM sabores WHERE id = 2
+    BD-->>R: Chocolate, disponible = true
+    S->>R: guardar_sabor(Chocolate con disponible = False)
+    R->>BD: UPDATE sabores SET disponible = false WHERE id = 2 y COMMIT
+    S-->>A: Sabor actualizado
+    A-->>M: 200 {"id": 2, "nombre": "Chocolate", "disponible": false}
+    M-->>E: El interruptor queda apagado y dice Agotado
+    end
+
+    Note over M,A: Si la API responde con error o no hay red, el interruptor<br/>vuelve a como estaba y la app muestra el motivo.
+
+    rect rgb(230, 239, 223)
+    Note over BD,C: 2. El cliente recarga la carta web
+    C->>W: GET / (recargar la página)
+    W->>S: sabores(solo_disponibles=True)
+    S->>R: listar_sabores(solo_disponibles=True)
+    R->>BD: SELECT ... FROM sabores WHERE disponible = true
+    BD-->>R: Vainilla, Pistacho
+    R-->>S: [Vainilla, Pistacho]
+    S-->>W: [Vainilla, Pistacho]
+    W-->>C: HTML de la carta sin Chocolate
+    end
+
+    Note over A,BD: Además, cotizar o pedir Chocolate se rechaza con<br/>409 SaborNoDisponible: la regla vive en el dominio, no en la web.

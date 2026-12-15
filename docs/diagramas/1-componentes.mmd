@@ -1,0 +1,39 @@
+%% Diagrama de componentes de Helarte: tres clientes, una API en cuatro capas y la base de datos.
+flowchart TB
+    subgraph clientes["Clientes (no calculan precios: se los piden a la API)"]
+        direction LR
+        web["<b>Sitio web</b><br/>HTML · CSS · JS nativo<br/>carta y armador de helados"]
+        escritorio["<b>Consola de escritorio</b><br/>Java 17 · JavaFX<br/>precios, sabores y cola"]
+        movil["<b>App del empleado</b><br/>Kotlin · Jetpack Compose<br/>cola de pedidos y agotados"]
+    end
+
+    subgraph api["API Helarte · FastAPI (Python)"]
+        direction TB
+        presentacion["<b>Presentación</b><br/>api.py · web.py · esquemas.py · errores_http.py<br/>Routers REST, plantillas Jinja2, errores a HTTP"]
+        aplicacion["<b>Aplicación</b><br/>casos_de_uso.py<br/>ServicioCatalogo · ServicioCotizacion<br/>ServicioPedidos · ServicioTarifas"]
+        dominio["<b>Dominio</b> ★<br/>modelos.py · precios.py · errores.py · repositorios.py<br/>Motor de precios, reglas e interfaces de repositorio"]
+        infraestructura["<b>Infraestructura</b><br/>repositorios_sql.py · modelos_orm.py · base_de_datos.py<br/>Repositorios SQLAlchemy"]
+        main["main.py<br/>raíz de composición"]
+
+        presentacion --> aplicacion
+        aplicacion --> dominio
+        infraestructura -. implementa las interfaces .-> dominio
+        main -. arma .-> presentacion
+        main -. arma .-> infraestructura
+    end
+
+    bd[("<b>Base de datos</b><br/>SQLite: helarte.db<br/>PostgreSQL: cambiando la URL")]
+
+    web -- "HTTP · HTML + JSON<br/>GET / · POST /api/cotizar · POST /api/pedidos" --> presentacion
+    escritorio -- "HTTP · JSON<br/>GET/PUT /api/tarifas · PATCH /api/sabores" --> presentacion
+    movil -- "HTTP · JSON<br/>GET/PATCH /api/pedidos · PATCH /api/sabores" --> presentacion
+    infraestructura -- "SQL" --> bd
+
+    classDef cliente fill:#fbe3e7,stroke:#c93f57,color:#3b2418
+    classDef capa fill:#fffdf9,stroke:#6f5446,color:#3b2418
+    classDef nucleo fill:#e6efdf,stroke:#4e7040,color:#3b2418,stroke-width:2px
+    classDef datos fill:#f1dfb4,stroke:#6f5446,color:#3b2418
+    class web,escritorio,movil cliente
+    class presentacion,aplicacion,infraestructura,main capa
+    class dominio nucleo
+    class bd datos
