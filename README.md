@@ -198,7 +198,8 @@ La ruta completa está en `docs/ARQUITECTURA.md`. Resumen:
 - [x] 5. Sitio web
 - [x] 6. Escritorio en Java
 - [x] 7. Móvil en Kotlin (verificado en un celular Android 16 real)
-- [ ] 8. Empaquetado y cierre
+- [x] 8. Empaquetado y cierre: scripts SQL, diagramas, README final y
+  creación de sabores y toppings desde el escritorio
 
 ## Estructura
 
