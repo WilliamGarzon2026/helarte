@@ -11,15 +11,19 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from app.dominio import (
+    EstadoPedido,
     Helado,
+    LineaPedido,
     MotorDePrecios,
     NoEncontrado,
+    Pedido,
     Presentacion,
     RepositorioCatalogo,
     RepositorioPedidos,
     RepositorioTarifas,
     Sabor,
     Topping,
+    TransicionDeEstadoInvalida,
 )
 
 
@@ -102,3 +106,43 @@ class ServicioCotizacion:
         if topping is None:
             raise NoEncontrado("topping", id)
         return topping
+
+
+class ServicioPedidos:
+    """Registro de pedidos y avance de su estado."""
+
+    def __init__(self, repositorios: Repositorios) -> None:
+        self._pedidos = repositorios.pedidos
+        self._cotizacion = ServicioCotizacion(repositorios)
+
+    def crear(self, solicitudes: list[SolicitudHelado]) -> Pedido:
+        """Cotiza cada helado y guarda el pedido con los precios congelados.
+
+        Todas las lineas se arman y se cotizan antes de guardar: si una sola
+        falla (un sabor agotado, por ejemplo) no se guarda nada.
+        """
+        motor = self._cotizacion.motor()
+        helados = [self._cotizacion.armar(solicitud) for solicitud in solicitudes]
+        lineas = [LineaPedido(helado=h, precio=motor.cotizar(h)) for h in helados]
+
+        pedido = Pedido(codigo=self._pedidos.siguiente_codigo(), lineas=lineas)
+        self._pedidos.guardar(pedido)
+        return pedido
+
+    def listar(self, estado: EstadoPedido | None = None) -> list[Pedido]:
+        """La cola de pedidos, opcionalmente filtrada por estado."""
+        return self._pedidos.listar(estado)
+
+    def avanzar(self, codigo: str, estado: EstadoPedido | None = None) -> Pedido:
+        """Mueve el pedido al estado indicado, o al siguiente si no se indica."""
+        pedido = self._pedidos.obtener(codigo)
+        if pedido is None:
+            raise NoEncontrado("pedido", codigo)
+
+        destino = estado or pedido.estado.siguiente()
+        if destino is None:
+            raise TransicionDeEstadoInvalida(pedido.estado)
+
+        pedido.avanzar_a(destino)
+        self._pedidos.guardar(pedido)
+        return pedido

@@ -6,12 +6,13 @@ clientes de Java y Kotlin. Si cambia un campo aqui, cambia el contrato.
 
 from __future__ import annotations
 
+from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
 
-from app.dominio import CategoriaSabor
+from app.dominio import CategoriaSabor, EstadoPedido, LineaPedido, Pedido
 
 
 def _dinero_a_json(valor: Decimal) -> int | float:
@@ -85,6 +86,69 @@ class CotizacionSalida(BaseModel):
     """El precio calculado por el servidor."""
 
     precio: Dinero
+
+
+# --- Pedidos --------------------------------------------------------------
+
+
+class PedidoEntrada(BaseModel):
+    """Un pedido nuevo: uno o mas helados. El precio NO se envia; lo pone el servidor."""
+
+    lineas: list[HeladoEntrada] = Field(min_length=1)
+
+
+class CambioDeEstadoEntrada(BaseModel):
+    """A que estado mover el pedido. Si se omite, pasa al siguiente."""
+
+    estado: EstadoPedido | None = None
+
+
+class ReferenciaSalida(_DesdeEntidad):
+    """Un elemento del catalogo nombrado dentro de un pedido."""
+
+    id: int
+    nombre: str
+
+
+class LineaSalida(BaseModel):
+    """Un helado del pedido con el precio que quedo congelado al pedirlo."""
+
+    presentacion: ReferenciaSalida
+    sabores: list[ReferenciaSalida] = Field(description="Una entrada por bola.")
+    toppings: list[ReferenciaSalida]
+    precio: Dinero
+
+    @classmethod
+    def desde(cls, linea: LineaPedido) -> "LineaSalida":
+        """Construye la salida a partir de una linea del dominio."""
+        helado = linea.helado
+        return cls(
+            presentacion=ReferenciaSalida.model_validate(helado.presentacion),
+            sabores=[ReferenciaSalida.model_validate(s) for s in helado.sabores],
+            toppings=[ReferenciaSalida.model_validate(t) for t in helado.toppings],
+            precio=linea.precio,
+        )
+
+
+class PedidoSalida(BaseModel):
+    """Un pedido completo, como lo ven el sitio web y la cola del movil."""
+
+    codigo: str
+    estado: EstadoPedido
+    creado_en: datetime
+    total: Dinero
+    lineas: list[LineaSalida]
+
+    @classmethod
+    def desde(cls, pedido: Pedido) -> "PedidoSalida":
+        """Construye la salida a partir de un pedido del dominio."""
+        return cls(
+            codigo=pedido.codigo,
+            estado=pedido.estado,
+            creado_en=pedido.creado_en,
+            total=pedido.total,
+            lineas=[LineaSalida.desde(linea) for linea in pedido.lineas],
+        )
 
 
 class ErrorSalida(BaseModel):

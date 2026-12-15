@@ -7,6 +7,7 @@ from .errores import (
     NoEncontrado,
     SaborNoDisponible,
     ToppingNoDisponible,
+    TransicionDeEstadoInvalida,
 )
 from .modelos import (
     CategoriaSabor,
@@ -40,4 +41,5 @@ __all__ = [
     "SaborNoDisponible",
     "Topping",
     "ToppingNoDisponible",
+    "TransicionDeEstadoInvalida",
 ]

@@ -48,3 +48,24 @@ class NoEncontrado(ErrorDeDominio):
         self.entidad = entidad
         self.identificador = identificador
         super().__init__(f"No existe {entidad} con identificador '{identificador}'")
+
+
+class TransicionDeEstadoInvalida(ErrorDeDominio, ValueError):
+    """Se intento mover un pedido hacia atras, o avanzar uno ya entregado.
+
+    Hereda tambien de ValueError porque `Pedido.avanzar_a` lanzaba ValueError
+    antes de que existiera esta clase; asi no se rompe a quien ya lo capturaba.
+    Los estados se reciben como objetos genericos para no importar `modelos`
+    desde aqui y evitar una dependencia circular.
+    """
+
+    def __init__(self, actual, siguiente=None) -> None:
+        self.actual = actual
+        self.siguiente = siguiente
+        if siguiente is None:
+            mensaje = f"Un pedido en '{actual.value}' ya no puede avanzar"
+        else:
+            mensaje = (
+                f"Un pedido en '{actual.value}' no puede volver a '{siguiente.value}'"
+            )
+        super().__init__(mensaje)

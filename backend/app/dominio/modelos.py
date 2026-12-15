@@ -16,6 +16,8 @@ from datetime import datetime
 from decimal import Decimal
 from enum import Enum
 
+from .errores import TransicionDeEstadoInvalida
+
 
 class CategoriaSabor(str, Enum):
     """Los sabores premium llevan recargo; los estandar no."""
@@ -39,6 +41,12 @@ class EstadoPedido(str, Enum):
     def puede_avanzar_a(self, siguiente: "EstadoPedido") -> bool:
         secuencia = EstadoPedido.orden()
         return secuencia.index(siguiente) > secuencia.index(self)
+
+    def siguiente(self) -> "EstadoPedido | None":
+        """El estado que sigue en el orden, o None si este es el ultimo."""
+        secuencia = EstadoPedido.orden()
+        posicion = secuencia.index(self)
+        return secuencia[posicion + 1] if posicion + 1 < len(secuencia) else None
 
 
 @dataclass(frozen=True)
@@ -126,8 +134,5 @@ class Pedido:
 
     def avanzar_a(self, siguiente: EstadoPedido) -> None:
         if not self.estado.puede_avanzar_a(siguiente):
-            raise ValueError(
-                f"Un pedido en '{self.estado.value}' no puede volver a "
-                f"'{siguiente.value}'"
-            )
+            raise TransicionDeEstadoInvalida(self.estado, siguiente)
         self.estado = siguiente

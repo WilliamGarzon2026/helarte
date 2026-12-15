@@ -17,6 +17,7 @@ from app.dominio import (
     NoEncontrado,
     SaborNoDisponible,
     ToppingNoDisponible,
+    TransicionDeEstadoInvalida,
 )
 
 # El orden importa: se usa el primer tipo que coincida con la excepcion.
@@ -26,6 +27,7 @@ CODIGOS_HTTP: list[tuple[type[ErrorDeDominio], int]] = [
     # La peticion es valida, pero choca con el estado actual del catalogo.
     (SaborNoDisponible, 409),
     (ToppingNoDisponible, 409),
+    (TransicionDeEstadoInvalida, 409),
     # La peticion esta bien formada, pero el helado viola una regla de negocio.
     (HeladoSinSabores, 422),
     (ExcedeMaximoDeBolas, 422),

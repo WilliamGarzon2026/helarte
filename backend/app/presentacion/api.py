@@ -7,15 +7,19 @@ reglas de negocio no viven aqui.
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, status
 
 from app.aplicacion.casos_de_uso import SolicitudHelado
+from app.dominio import EstadoPedido
 
-from .dependencias import CatalogoDep, CotizacionDep
+from .dependencias import CatalogoDep, CotizacionDep, PedidosDep
 from .esquemas import (
+    CambioDeEstadoEntrada,
     CotizacionSalida,
     ErrorSalida,
     HeladoEntrada,
+    PedidoEntrada,
+    PedidoSalida,
     PresentacionSalida,
     SaborSalida,
     ToppingSalida,
@@ -88,3 +92,57 @@ def listar_toppings(catalogo: CatalogoDep, solo_disponibles: bool = False):
 def cotizar(entrada: HeladoEntrada, cotizacion: CotizacionDep):
     """Calcula el precio de un helado con las tarifas vigentes. No guarda nada."""
     return CotizacionSalida(precio=cotizacion.cotizar(solicitud_desde(entrada)))
+
+
+# --- Pedidos --------------------------------------------------------------
+
+
+@router.post(
+    "/pedidos",
+    response_model=PedidoSalida,
+    status_code=status.HTTP_201_CREATED,
+    responses=ERRORES_DE_HELADO,
+    tags=["pedidos"],
+    summary="Registrar un pedido",
+)
+def crear_pedido(entrada: PedidoEntrada, pedidos: PedidosDep):
+    """Cotiza cada helado con las tarifas vigentes y guarda el pedido en `recibido`.
+
+    Los precios se congelan aqui: si despues cambia una tarifa, este pedido
+    conserva lo que costo. Si un helado es invalido no se guarda ninguno.
+    """
+    pedido = pedidos.crear([solicitud_desde(linea) for linea in entrada.lineas])
+    return PedidoSalida.desde(pedido)
+
+
+@router.get(
+    "/pedidos",
+    response_model=list[PedidoSalida],
+    tags=["pedidos"],
+    summary="Cola de pedidos",
+)
+def listar_pedidos(pedidos: PedidosDep, estado: EstadoPedido | None = None):
+    """Los pedidos en orden de llegada. Con `estado`, solo los que esten en el."""
+    return [PedidoSalida.desde(pedido) for pedido in pedidos.listar(estado)]
+
+
+@router.patch(
+    "/pedidos/{codigo}",
+    response_model=PedidoSalida,
+    responses={
+        404: {"model": ErrorSalida, "description": "No existe un pedido con ese codigo"},
+        409: {"model": ErrorSalida, "description": "Retroceso, o pedido ya entregado"},
+    },
+    tags=["pedidos"],
+    summary="Avanzar el estado de un pedido",
+)
+def avanzar_pedido(
+    codigo: str, pedidos: PedidosDep, cambio: CambioDeEstadoEntrada | None = None
+):
+    """Sin cuerpo (o con `estado` nulo) pasa al siguiente estado.
+
+    Con `estado` puede saltar hacia adelante, por ejemplo de `recibido` a
+    `listo`. Nunca hacia atras.
+    """
+    destino = cambio.estado if cambio else None
+    return PedidoSalida.desde(pedidos.avanzar(codigo, destino))
