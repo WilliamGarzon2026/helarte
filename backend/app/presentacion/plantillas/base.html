@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Helarte{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('estaticos', path='css/helarte.css') }}">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="cabecera__contenido">
+      <a class="marca" href="/">Helarte</a>
+      <p class="lema">Helado artesanal, armado a tu gusto</p>
+    </div>
+  </header>
+
+  {% block contenido %}{% endblock %}
+
+  <footer class="pie">
+    <p>Los precios se calculan en el momento con las tarifas vigentes.</p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

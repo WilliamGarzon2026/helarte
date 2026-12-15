@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block titulo %}Arma tu helado · Helarte{% endblock %}
+
+{% block contenido %}
+<main class="armador">
+  <div class="pasos">
+
+    <fieldset class="paso">
+      <legend class="paso__titulo"><span class="paso__numero">1</span> Elige la presentación</legend>
+      <div class="presentaciones">
+        {% for p in presentaciones %}
+        <label class="tarjeta">
+          <input type="radio" name="presentacion" value="{{ p.id }}" {% if loop.first %}checked{% endif %}>
+          <span class="tarjeta__nombre">{{ p.nombre }}</span>
+          <span class="tarjeta__precio">{{ p.precio_base | pesos }}</span>
+          <span class="tarjeta__detalle">
+            Incluye {{ p.bolas_incluidas }} bola{{ "s" if p.bolas_incluidas != 1 }}
+            {%- if p.toppings_incluidos %} y {{ p.toppings_incluidos }} topping{{ "s" if p.toppings_incluidos != 1 }}{% endif %}.
+            Hasta {{ p.max_bolas }} bolas.
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="paso">
+      <legend class="paso__titulo"><span class="paso__numero">2</span> Agrega tus bolas</legend>
+      <p class="paso__ayuda">Puedes repetir sabor. Cada bola extra sobre las incluidas tiene un costo adicional.</p>
+      <ul class="sabores" id="sabores">
+        {% for s in sabores %}
+        <li class="sabor" data-id="{{ s.id }}">
+          <span class="sabor__muestra sabor__muestra--{{ s.categoria.value }}" aria-hidden="true"></span>
+          <span class="sabor__texto">
+            <span class="sabor__nombre">{{ s.nombre }}</span>
+            {% if s.recargo > 0 %}
+            <span class="etiqueta etiqueta--premium">Premium +{{ s.recargo | pesos }}</span>
+            {% endif %}
+          </span>
+          <span class="contador">
+            <button type="button" class="contador__boton" data-accion="quitar" aria-label="Quitar una bola de {{ s.nombre }}" disabled>−</button>
+            <output class="contador__valor" aria-label="Bolas de {{ s.nombre }}">0</output>
+            <button type="button" class="contador__boton" data-accion="agregar" aria-label="Agregar una bola de {{ s.nombre }}">+</button>
+          </span>
+        </li>
+        {% else %}
+        <li class="vacio">Hoy no quedan sabores disponibles.</li>
+        {% endfor %}
+      </ul>
+    </fieldset>
+
+    <fieldset class="paso">
+      <legend class="paso__titulo"><span class="paso__numero">3</span> Ponle toppings</legend>
+      <p class="paso__ayuda">Si tu presentación incluye toppings, te regalamos los más caros.</p>
+      <div class="toppings" id="toppings">
+        {% for t in toppings %}
+        <label class="topping">
+          <input type="checkbox" name="topping" value="{{ t.id }}">
+          <span class="topping__nombre">{{ t.nombre }}</span>
+          <span class="topping__precio">{{ t.precio | pesos }}</span>
+        </label>
+        {% else %}
+        <p class="vacio">Hoy no quedan toppings disponibles.</p>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </div>
+
+  <aside class="resumen" aria-labelledby="titulo-resumen">
+    <h2 class="resumen__titulo" id="titulo-resumen">Tu helado</h2>
+    <p class="resumen__presentacion" id="resumen-presentacion"></p>
+    <ol class="resumen__lista" id="resumen-bolas"></ol>
+    <ul class="resumen__lista resumen__lista--toppings" id="resumen-toppings"></ul>
+
+    <div class="precio">
+      <span class="precio__etiqueta">Total</span>
+      <output class="precio__valor" id="precio" aria-live="polite">—</output>
+    </div>
+    <p class="mensaje" id="mensaje" role="status"></p>
+
+    <button type="button" class="boton-pedir" id="pedir" disabled>Pedir este helado</button>
+    <p class="confirmacion" id="confirmacion" role="status" hidden></p>
+  </aside>
+</main>
+
+<script id="catalogo" type="application/json">{{ catalogo_json | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('estaticos', path='js/armador.js') }}" defer></script>
+{% endblock %}

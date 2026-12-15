@@ -8,6 +8,8 @@ Para levantar el servidor, desde la carpeta backend/:
 
     uvicorn app.main:app --reload
 
+El sitio web queda en http://127.0.0.1:8000/ y el contrato de la API en /docs.
+
 La base de datos se toma de la variable de entorno HELARTE_BD_URL; si no esta
 definida se usa un archivo SQLite local, `helarte.db`.
 """
@@ -35,6 +37,7 @@ from app.infraestructura.repositorios_sql import (
 )
 from app.presentacion.api import router
 from app.presentacion.errores_http import registrar_manejadores
+from app.presentacion.web import registrar_sitio_web
 
 URL_POR_DEFECTO = "sqlite:///./helarte.db"
 
@@ -78,6 +81,7 @@ def crear_aplicacion(url_bd: str | None = None) -> FastAPI:
     )
     aplicacion.state.abrir_repositorios = abrir_repositorios
     aplicacion.include_router(router)
+    registrar_sitio_web(aplicacion)
     registrar_manejadores(aplicacion)
     return aplicacion
 

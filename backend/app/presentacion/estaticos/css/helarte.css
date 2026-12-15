@@ -1,0 +1,548 @@
+/*
+ * Hoja de estilos del sitio de Helarte.
+ * CSS nativo, sin frameworks. Colores de heladeria artesanal: crema de fondo,
+ * chocolate para el texto, fresa como acento y pistacho para lo premium.
+ */
+
+:root {
+  --crema: #fbf5ec;
+  --crema-oscura: #f3e8d8;
+  --papel: #fffdf9;
+  --chocolate: #3b2418;
+  --chocolate-suave: #6f5446;
+  --fresa: #c93f57;
+  --fresa-oscura: #a8304a;
+  --fresa-clara: #fbe3e7;
+  --pistacho: #7fa36b;
+  --pistacho-clara: #e6efdf;
+  --vainilla: #f1dfb4;
+  --borde: #e6d7c3;
+
+  --radio: 14px;
+  --sombra: 0 1px 2px rgb(59 36 24 / 6%), 0 6px 20px rgb(59 36 24 / 7%);
+  --fuente-titulos: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --fuente-texto: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--crema);
+  color: var(--chocolate);
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--fresa);
+  outline-offset: 2px;
+}
+
+/* --- Cabecera y pie ------------------------------------------------------- */
+
+.cabecera {
+  background: var(--chocolate);
+  color: var(--crema);
+}
+
+.cabecera__contenido {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.marca {
+  font-family: var(--fuente-titulos);
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lema {
+  margin: 0;
+  color: var(--vainilla);
+}
+
+.pie {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  color: var(--chocolate-suave);
+  font-size: 0.875rem;
+}
+
+/* --- Disposicion ---------------------------------------------------------- */
+
+.armador {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.pasos {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* --- Pasos ---------------------------------------------------------------- */
+
+.paso {
+  margin: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--papel);
+  box-shadow: var(--sombra);
+  min-width: 0;
+}
+
+.paso__titulo {
+  float: left; /* saca la leyenda del borde del fieldset */
+  width: 100%;
+  margin-bottom: 1rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.paso__titulo + * {
+  clear: both;
+}
+
+.paso__numero {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--fresa);
+  color: #fff;
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+}
+
+.paso__ayuda {
+  margin: 0 0 1rem;
+  color: var(--chocolate-suave);
+  font-size: 0.9rem;
+}
+
+.vacio {
+  color: var(--chocolate-suave);
+  font-style: italic;
+  list-style: none;
+}
+
+/* --- Presentaciones ------------------------------------------------------- */
+
+.presentaciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.tarjeta {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--papel);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.tarjeta:hover {
+  border-color: var(--fresa);
+}
+
+.tarjeta input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tarjeta:has(input:checked) {
+  border-color: var(--fresa);
+  background: var(--fresa-clara);
+}
+
+.tarjeta:has(input:focus-visible) {
+  outline: 3px solid var(--fresa);
+  outline-offset: 2px;
+}
+
+.tarjeta__nombre {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.tarjeta__precio {
+  font-family: var(--fuente-titulos);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--fresa-oscura);
+}
+
+.tarjeta__detalle {
+  color: var(--chocolate-suave);
+  font-size: 0.875rem;
+}
+
+/* --- Sabores -------------------------------------------------------------- */
+
+.sabores {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* las filas nunca mas anchas que el paso */
+  gap: 0.5rem;
+}
+
+.sabor {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.sabor--elegido {
+  border-color: var(--fresa);
+  background: var(--fresa-clara);
+}
+
+.sabor__muestra {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--vainilla);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 8%);
+}
+
+.sabor__muestra--premium {
+  background: var(--pistacho);
+}
+
+.sabor__texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+}
+
+.sabor__nombre {
+  font-weight: 600;
+}
+
+.etiqueta {
+  white-space: nowrap;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.etiqueta--premium {
+  background: var(--pistacho-clara);
+  color: #44633a;
+}
+
+.contador {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.contador__boton {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+  background: var(--papel);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.contador__boton:hover:not(:disabled) {
+  border-color: var(--fresa);
+  background: var(--fresa);
+  color: #fff;
+}
+
+.contador__boton:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.contador__valor {
+  min-width: 1.5rem;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Toppings ------------------------------------------------------------- */
+
+.toppings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.5rem;
+}
+
+.topping {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.topping:hover {
+  border-color: var(--fresa);
+}
+
+.topping:has(input:checked) {
+  border-color: var(--fresa);
+  background: var(--fresa-clara);
+}
+
+.topping input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--fresa);
+}
+
+.topping__nombre {
+  flex: 1;
+}
+
+.topping__precio {
+  color: var(--chocolate-suave);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Resumen y precio ----------------------------------------------------- */
+
+.resumen {
+  position: sticky;
+  top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radio);
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  box-shadow: var(--sombra);
+}
+
+.resumen__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: 1.5rem;
+}
+
+.resumen__presentacion {
+  margin: 0.1rem 0 0.75rem;
+  color: var(--fresa-oscura);
+  font-weight: 600;
+}
+
+.resumen__lista {
+  margin: 0;
+  padding-left: 1.2rem;
+  color: var(--chocolate-suave);
+}
+
+.resumen__lista--toppings {
+  margin-top: 0.4rem;
+  list-style: "+ ";
+}
+
+.resumen__vacio {
+  list-style: none;
+  margin-left: -1.2rem;
+  font-style: italic;
+}
+
+.precio {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--borde);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.precio__etiqueta {
+  font-weight: 600;
+}
+
+.precio__valor {
+  font-family: var(--fuente-titulos);
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.15s;
+}
+
+.precio__valor--cargando {
+  opacity: 0.45;
+}
+
+.mensaje {
+  min-height: 1.25rem;
+  margin: 0.25rem 0 1rem;
+  color: var(--fresa-oscura);
+  font-size: 0.875rem;
+}
+
+.boton-pedir {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fresa);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.boton-pedir:hover:not(:disabled) {
+  background: var(--fresa-oscura);
+}
+
+.boton-pedir:disabled {
+  background: var(--crema-oscura);
+  color: var(--chocolate-suave);
+  cursor: not-allowed;
+}
+
+.confirmacion {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radio);
+  background: var(--pistacho-clara);
+  color: #34502b;
+  font-weight: 600;
+}
+
+/* --- Pantallas angostas --------------------------------------------------- */
+
+@media (max-width: 860px) {
+  .armador {
+    grid-template-columns: 1fr;
+    padding: 1rem 0.75rem 0;
+    gap: 1rem;
+  }
+
+  .pasos {
+    gap: 1rem;
+  }
+
+  .paso {
+    padding: 1.1rem 1rem;
+  }
+
+  /* En el celular el resumen se vuelve una barra compacta pegada abajo: el
+     total y el boton siempre a la vista mientras el cliente arma su helado.
+     El detalle no hace falta aqui; los contadores y casillas ya lo muestran. */
+  .resumen {
+    top: auto;
+    bottom: 0;
+    z-index: 1;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radio) var(--radio) 0 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .resumen__titulo,
+  .resumen__presentacion,
+  .resumen__lista {
+    display: none;
+  }
+
+  .precio {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .precio__etiqueta {
+    font-size: 0.8rem;
+    color: var(--chocolate-suave);
+  }
+
+  .precio__valor {
+    font-size: 1.7rem;
+    line-height: 1.1;
+  }
+
+  .boton-pedir {
+    width: auto;
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+  }
+
+  .mensaje,
+  .confirmacion {
+    grid-column: 1 / -1;
+    margin: 0.5rem 0 0;
+  }
+
+  .mensaje:empty {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
