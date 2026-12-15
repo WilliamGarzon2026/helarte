@@ -65,6 +65,10 @@ final class ClienteApi {
         return enviar(peticion(ruta).GET().build(), tipo);
     }
 
+    <T> T post(String ruta, Object cuerpo, TypeReference<T> tipo) {
+        return enviar(peticion(ruta).POST(cuerpoJson(cuerpo)).header("Content-Type", JSON).build(), tipo);
+    }
+
     <T> T put(String ruta, Object cuerpo, TypeReference<T> tipo) {
         return enviar(peticion(ruta).PUT(cuerpoJson(cuerpo)).header("Content-Type", JSON).build(), tipo);
     }

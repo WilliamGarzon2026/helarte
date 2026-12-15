@@ -82,6 +82,11 @@ public class ControladorSabores {
         cargar();
     }
 
+    /** Vuelve a pedir los sabores, p. ej. despues de crear uno en otra pestana. */
+    public void recargar() {
+        cargar();
+    }
+
     @FXML
     private void cargar() {
         recargar.setDisable(true);

@@ -81,6 +81,18 @@ public class ControladorPrecios {
 
     // --- Acciones -----------------------------------------------------------
 
+    /**
+     * Recarga las tarifas si no hay ediciones sin guardar. Si las hay, no las
+     * pisa: avisa que hay productos nuevos para cuando se guarde o recargue.
+     */
+    public void recargarSiNoHayCambios() {
+        if (contarCambios() > 0) {
+            Avisos.informar(aviso, "Hay productos nuevos en el catálogo: aparecerán al guardar o al recargar.");
+            return;
+        }
+        cargar();
+    }
+
     @FXML
     private void cargar() {
         if (ocupado) {

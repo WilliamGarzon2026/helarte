@@ -294,3 +294,11 @@
     -fx-text-fill: -fresa-oscura;
     -fx-font-weight: bold;
 }
+
+/* --- Formularios de catalogo -------------------------------------------- */
+
+.formulario {
+    -fx-hgap: 12;
+    -fx-vgap: 10;
+    -fx-padding: 6 0 4 0;
+}

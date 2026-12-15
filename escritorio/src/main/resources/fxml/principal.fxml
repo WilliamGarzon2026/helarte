@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 
-<!-- Ventana principal: cabecera con la API en uso y tres pestanas. -->
+<!-- Ventana principal: cabecera con la API en uso y cuatro pestanas. -->
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.helarte.escritorio.vista.ControladorPrincipal"
             styleClass="raiz">
@@ -23,10 +23,13 @@
     <TabPane tabClosingPolicy="UNAVAILABLE" styleClass="pestanas">
       <tabs>
         <Tab text="Precios">
-          <content><fx:include source="precios.fxml"/></content>
+          <content><fx:include fx:id="pestanaPrecios" source="precios.fxml"/></content>
         </Tab>
         <Tab text="Sabores">
-          <content><fx:include source="sabores.fxml"/></content>
+          <content><fx:include fx:id="pestanaSabores" source="sabores.fxml"/></content>
+        </Tab>
+        <Tab text="Nuevo producto">
+          <content><fx:include fx:id="pestanaCatalogo" source="catalogo.fxml"/></content>
         </Tab>
         <Tab text="Pedidos">
           <content><fx:include source="pedidos.fxml"/></content>
