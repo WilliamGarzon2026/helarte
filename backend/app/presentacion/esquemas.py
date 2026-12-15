@@ -185,13 +185,13 @@ class PrecioToppingEntrada(BaseModel):
 
 
 class TarifasEntrada(BaseModel):
-    """Tarifas a modificar.
+    """Tarifas a modificar. Todo es opcional: lo que no viene no se toca.
 
-    `precio_bola_adicional` es obligatorio. En las listas solo van los
-    productos que cambian; los que no aparecen conservan su valor.
+    Asi un cliente con datos desactualizados que solo cambia un topping no
+    pisa sin querer la bola adicional ni los demas precios.
     """
 
-    precio_bola_adicional: PrecioNoNegativo
+    precio_bola_adicional: PrecioNoNegativo | None = None
     presentaciones: list[PrecioBaseEntrada] = Field(default_factory=list)
     sabores: list[RecargoEntrada] = Field(default_factory=list)
     toppings: list[PrecioToppingEntrada] = Field(default_factory=list)

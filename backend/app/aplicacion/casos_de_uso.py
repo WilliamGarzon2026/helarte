@@ -169,12 +169,13 @@ class VistaTarifas:
 
 @dataclass(frozen=True)
 class CambioDeTarifas:
-    """Las tarifas a modificar. Lo que no aparece en los diccionarios no cambia.
+    """Las tarifas a modificar. Lo que no aparece no cambia.
 
-    Cada diccionario va de id a nuevo valor: precio base, recargo o precio.
+    `precio_bola_adicional` en None deja la tarifa como esta. Cada diccionario
+    va de id a nuevo valor: precio base, recargo o precio.
     """
 
-    precio_bola_adicional: Decimal
+    precio_bola_adicional: Decimal | None = None
     precios_base: dict[int, Decimal] = field(default_factory=dict)
     recargos: dict[int, Decimal] = field(default_factory=dict)
     precios_toppings: dict[int, Decimal] = field(default_factory=dict)
@@ -215,7 +216,8 @@ class ServicioTarifas:
             for id, precio in cambio.precios_toppings.items()
         ]
 
-        self._tarifas.guardar_precio_bola_adicional(cambio.precio_bola_adicional)
+        if cambio.precio_bola_adicional is not None:
+            self._tarifas.guardar_precio_bola_adicional(cambio.precio_bola_adicional)
         for presentacion in presentaciones:
             self._catalogo.guardar_presentacion(presentacion)
         for sabor in sabores:

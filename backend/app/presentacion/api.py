@@ -186,7 +186,8 @@ def consultar_tarifas(tarifas: TarifasDep):
     summary="Actualizar tarifas",
 )
 def actualizar_tarifas(entrada: TarifasEntrada, tarifas: TarifasDep):
-    """Lo usa el administrador desde el escritorio. El cambio rige desde la
+    """Lo usa el administrador desde el escritorio. Todos los campos son
+    opcionales: solo cambia lo que viene en el cuerpo. El cambio rige desde la
     siguiente cotizacion; los pedidos ya registrados conservan su precio."""
     cambio = CambioDeTarifas(
         precio_bola_adicional=entrada.precio_bola_adicional,
