@@ -1,0 +1,9 @@
+# Los scripts de shell necesitan finales de linea LF aunque se clonen en
+# Windows; los .cmd necesitan CRLF. Los ejecutables son binarios.
+mvnw      text eol=lf
+*.sh      text eol=lf
+*.cmd     text eol=crlf
+gradlew   text eol=lf
+*.bat     text eol=crlf
+*.jar     binary
+*.apk     binary
