@@ -1,10 +1,10 @@
 # Paso 2 de la ruta: el dominio es Python puro y solo necesita pytest.
 pytest==8.3.4
 
-# Pasos 3 y 4: persistencia y API REST. Descomentar al llegar ahi.
-# fastapi==0.115.6
-# uvicorn[standard]==0.34.0
-# sqlalchemy==2.0.36
-# pydantic==2.10.4
-# jinja2==3.1.5
-# httpx==0.28.1
+# Pasos 3 y 4: persistencia y API REST.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlalchemy==2.0.36
+pydantic==2.10.4
+jinja2==3.1.5
+httpx==0.28.1
