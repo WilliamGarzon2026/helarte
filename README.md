@@ -48,7 +48,7 @@ La ruta completa está en `docs/ARQUITECTURA.md`. Resumen:
 
 - [x] 1. Entorno y repositorio
 - [x] 2. Motor de precios en Python puro, con pruebas
-- [ ] 3. Persistencia con SQLAlchemy
+- [x] 3. Persistencia con SQLAlchemy
 - [ ] 4. API REST con FastAPI
 - [ ] 5. Sitio web
 - [ ] 6. Escritorio en Java
