@@ -8,3 +8,7 @@ requires-python = ">=3.11"
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-v --tb=short"
+filterwarnings = [
+    # Aviso interno de Starlette con anyio >= 4.12; no es codigo de Helarte.
+    "ignore:The anyio.abc.BlockingPortal alias is deprecated:DeprecationWarning",
+]

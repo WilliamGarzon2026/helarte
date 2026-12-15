@@ -4,6 +4,7 @@ from .errores import (
     ErrorDeDominio,
     ExcedeMaximoDeBolas,
     HeladoSinSabores,
+    NoEncontrado,
     SaborNoDisponible,
     ToppingNoDisponible,
 )
@@ -29,6 +30,7 @@ __all__ = [
     "HeladoSinSabores",
     "LineaPedido",
     "MotorDePrecios",
+    "NoEncontrado",
     "Pedido",
     "Presentacion",
     "RepositorioCatalogo",

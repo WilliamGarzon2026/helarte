@@ -1,0 +1,104 @@
+"""Casos de uso del sistema.
+
+Esta capa orquesta: recibe identificadores desde afuera, busca las entidades en
+los repositorios, aplica las reglas del dominio y devuelve entidades. No sabe
+de HTTP ni de SQL; solo conoce las interfaces que define el dominio.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from decimal import Decimal
+
+from app.dominio import (
+    Helado,
+    MotorDePrecios,
+    NoEncontrado,
+    Presentacion,
+    RepositorioCatalogo,
+    RepositorioPedidos,
+    RepositorioTarifas,
+    Sabor,
+    Topping,
+)
+
+
+@dataclass
+class Repositorios:
+    """Los repositorios que necesita una peticion, abiertos sobre una misma sesion."""
+
+    catalogo: RepositorioCatalogo
+    tarifas: RepositorioTarifas
+    pedidos: RepositorioPedidos
+
+
+@dataclass(frozen=True)
+class SolicitudHelado:
+    """Un helado descrito por identificadores, tal como llega desde un cliente.
+
+    `sabor_ids` lleva una entrada por bola, igual que `Helado.sabores`.
+    """
+
+    presentacion_id: int
+    sabor_ids: list[int] = field(default_factory=list)
+    topping_ids: list[int] = field(default_factory=list)
+
+
+class ServicioCatalogo:
+    """Consultas sobre lo que ofrece la heladeria."""
+
+    def __init__(self, repositorios: Repositorios) -> None:
+        self._catalogo = repositorios.catalogo
+
+    def presentaciones(self) -> list[Presentacion]:
+        """Todas las presentaciones."""
+        return self._catalogo.listar_presentaciones()
+
+    def sabores(self, solo_disponibles: bool = False) -> list[Sabor]:
+        """Los sabores; con `solo_disponibles`, la carta que ve el cliente."""
+        return self._catalogo.listar_sabores(solo_disponibles)
+
+    def toppings(self, solo_disponibles: bool = False) -> list[Topping]:
+        """Los toppings; con `solo_disponibles`, la carta que ve el cliente."""
+        return self._catalogo.listar_toppings(solo_disponibles)
+
+
+class ServicioCotizacion:
+    """Arma helados a partir de identificadores y les pone precio."""
+
+    def __init__(self, repositorios: Repositorios) -> None:
+        self._catalogo = repositorios.catalogo
+        self._tarifas = repositorios.tarifas
+
+    def armar(self, solicitud: SolicitudHelado) -> Helado:
+        """Convierte la solicitud en un Helado, o lanza NoEncontrado."""
+        presentacion = self._catalogo.obtener_presentacion(solicitud.presentacion_id)
+        if presentacion is None:
+            raise NoEncontrado("presentacion", solicitud.presentacion_id)
+        return Helado(
+            presentacion=presentacion,
+            sabores=[self._sabor(id) for id in solicitud.sabor_ids],
+            toppings=[self._topping(id) for id in solicitud.topping_ids],
+        )
+
+    def motor(self) -> MotorDePrecios:
+        """Un motor de precios con las tarifas vigentes en este momento."""
+        return MotorDePrecios(precio_bola_adicional=self._tarifas.precio_bola_adicional())
+
+    def cotizar(self, solicitud: SolicitudHelado) -> Decimal:
+        """El precio del helado segun las tarifas vigentes."""
+        return self.motor().cotizar(self.armar(solicitud))
+
+    def _sabor(self, id: int) -> Sabor:
+        """Busca un sabor por id, o lanza NoEncontrado."""
+        sabor = self._catalogo.obtener_sabor(id)
+        if sabor is None:
+            raise NoEncontrado("sabor", id)
+        return sabor
+
+    def _topping(self, id: int) -> Topping:
+        """Busca un topping por id, o lanza NoEncontrado."""
+        topping = self._catalogo.obtener_topping(id)
+        if topping is None:
+            raise NoEncontrado("topping", id)
+        return topping

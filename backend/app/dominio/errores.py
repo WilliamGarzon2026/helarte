@@ -39,3 +39,12 @@ class ExcedeMaximoDeBolas(ErrorDeDominio):
         super().__init__(
             f"Se pidieron {pedidas} bolas y el maximo de la presentacion es {maximo}"
         )
+
+
+class NoEncontrado(ErrorDeDominio):
+    """Se hizo referencia a algo del catalogo o a un pedido que no existe."""
+
+    def __init__(self, entidad: str, identificador: object) -> None:
+        self.entidad = entidad
+        self.identificador = identificador
+        super().__init__(f"No existe {entidad} con identificador '{identificador}'")
