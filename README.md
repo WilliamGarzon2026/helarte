@@ -51,6 +51,7 @@ Con el entorno virtual activo, desde `backend/`:
 uvicorn app.main:app --reload
 ```
 
+- Sitio web (carta y armador): <http://127.0.0.1:8000/>
 - Contrato OpenAPI interactivo: <http://127.0.0.1:8000/docs>
 - La base se crea sola en `backend/helarte.db` con los datos de ejemplo la
   primera vez. Para usar otra base, define `HELARTE_BD_URL` (por ejemplo una
@@ -64,7 +65,7 @@ La ruta completa está en `docs/ARQUITECTURA.md`. Resumen:
 - [x] 2. Motor de precios en Python puro, con pruebas
 - [x] 3. Persistencia con SQLAlchemy
 - [x] 4. API REST con FastAPI
-- [ ] 5. Sitio web
+- [x] 5. Sitio web
 - [ ] 6. Escritorio en Java
 - [ ] 7. Móvil en Kotlin
 - [ ] 8. Empaquetado y cierre
