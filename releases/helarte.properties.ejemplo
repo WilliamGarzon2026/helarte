@@ -1,0 +1,9 @@
+# Configuracion de la consola de escritorio de Helarte.
+#
+# Copia este archivo como "helarte.properties" en la misma carpeta del .jar
+# (o en la carpeta desde donde lo ejecutas) y cambia la URL de la API.
+# Tambien se puede usar la variable de entorno HELARTE_API_URL o lanzar con
+#   java -Dhelarte.api.url=http://... -jar helarte-escritorio.jar
+# Si no se configura nada, se usa http://localhost:8000
+
+api.url=http://localhost:8000
