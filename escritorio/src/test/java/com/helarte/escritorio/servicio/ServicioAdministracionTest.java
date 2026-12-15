@@ -20,10 +20,13 @@ import com.helarte.escritorio.modelo.CambioDeTarifas;
 import com.helarte.escritorio.modelo.CategoriaSabor;
 import com.helarte.escritorio.modelo.EstadoPedido;
 import com.helarte.escritorio.modelo.LineaPedido;
+import com.helarte.escritorio.modelo.NuevoSabor;
+import com.helarte.escritorio.modelo.NuevoTopping;
 import com.helarte.escritorio.modelo.Pedido;
 import com.helarte.escritorio.modelo.Referencia;
 import com.helarte.escritorio.modelo.Sabor;
 import com.helarte.escritorio.modelo.Tarifas;
+import com.helarte.escritorio.modelo.Topping;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -193,6 +196,62 @@ class ServicioAdministracionTest {
         void cambioVacio() {
             assertTrue(CambioDeTarifas.nuevo().estaVacio());
             assertFalse(CambioDeTarifas.nuevo().recargo(1, BigDecimal.ONE).estaVacio());
+        }
+    }
+
+    @Nested
+    @DisplayName("Crear sabores y toppings")
+    class Crear {
+
+        @Test
+        @DisplayName("Crear un sabor hace POST /api/sabores con el JSON del contrato")
+        void crearSabor() throws Exception {
+            servidor.responder("POST", "/api/sabores", 201, """
+                    {"id": 5, "nombre": "Mango biche", "categoria": "premium", "recargo": 1800, "disponible": true}
+                    """);
+
+            Sabor creado = servicio.crearSabor(
+                    new NuevoSabor("Mango biche", CategoriaSabor.PREMIUM, new BigDecimal("1800"), true));
+
+            assertEquals("POST", servidor.ultima().metodo());
+            assertEquals("/api/sabores", servidor.ultima().ruta());
+            assertTrue(servidor.ultima().cabeceras().getFirst("Content-Type").startsWith("application/json"));
+            assertEquals(
+                    json("{\"nombre\": \"Mango biche\", \"categoria\": \"premium\", \"recargo\": 1800, \"disponible\": true}"),
+                    json(servidor.ultima().cuerpo()));
+            assertEquals(5, creado.id());
+            assertEquals(CategoriaSabor.PREMIUM, creado.categoria());
+        }
+
+        @Test
+        @DisplayName("Crear un topping hace POST /api/toppings y devuelve el topping con su id")
+        void crearTopping() throws Exception {
+            servidor.responder("POST", "/api/toppings", 201, """
+                    {"id": 5, "nombre": "Coco rallado", "precio": 1200.5, "disponible": false}
+                    """);
+
+            Topping creado = servicio.crearTopping(new NuevoTopping("Coco rallado", new BigDecimal("1200.5"), false));
+
+            assertEquals("/api/toppings", servidor.ultima().ruta());
+            assertEquals(
+                    json("{\"nombre\": \"Coco rallado\", \"precio\": 1200.5, \"disponible\": false}"),
+                    json(servidor.ultima().cuerpo()));
+            assertEquals(new Topping(5, "Coco rallado", new BigDecimal("1200.5"), false), creado);
+        }
+
+        @Test
+        @DisplayName("Un nombre repetido llega como ErrorDeApi 409 con el mensaje de la API")
+        void nombreRepetido() {
+            servidor.responder("POST", "/api/sabores", 409, """
+                    {"detail": "Ya existe un sabor llamado 'Vainilla'", "codigo": "NombreDuplicado"}
+                    """);
+
+            ErrorDeApi error = assertThrows(ErrorDeApi.class, () -> servicio.crearSabor(
+                    new NuevoSabor("vainilla", CategoriaSabor.ESTANDAR, BigDecimal.ZERO, true)));
+
+            assertEquals(409, error.estado());
+            assertEquals("NombreDuplicado", error.codigo());
+            assertEquals("Ya existe un sabor llamado 'Vainilla'", error.getMessage());
         }
     }
 
