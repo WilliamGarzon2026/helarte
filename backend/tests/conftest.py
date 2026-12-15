@@ -111,3 +111,39 @@ def arequipe_agotado() -> Topping:
 @pytest.fixture
 def motor() -> MotorDePrecios:
     return MotorDePrecios(precio_bola_adicional=PRECIO_BOLA_ADICIONAL)
+
+
+# --- Base de datos --------------------------------------------------------
+#
+# Las importaciones de infraestructura van dentro de las fixtures a proposito:
+# asi las pruebas del dominio siguen corriendo sin tocar SQLAlchemy.
+
+
+@pytest.fixture
+def fabrica_sesiones():
+    """Una base SQLite en memoria, con el esquema creado y los datos de ejemplo.
+
+    Cada prueba recibe una base nueva. StaticPool hace que todas las sesiones
+    compartan la misma conexion, que es lo que mantiene viva la base en memoria.
+    """
+    from app.infraestructura.base_de_datos import (
+        crear_engine,
+        crear_fabrica_sesiones,
+        crear_tablas,
+    )
+    from app.infraestructura.datos_ejemplo import sembrar_datos_de_ejemplo
+
+    engine = crear_engine("sqlite://")
+    crear_tablas(engine)
+    fabrica = crear_fabrica_sesiones(engine)
+    with fabrica() as sesion:
+        sembrar_datos_de_ejemplo(sesion)
+    yield fabrica
+    engine.dispose()
+
+
+@pytest.fixture
+def sesion(fabrica_sesiones):
+    """Una sesion abierta sobre la base de prueba."""
+    with fabrica_sesiones() as sesion:
+        yield sesion
