@@ -108,6 +108,25 @@ class TestActualizarTarifas:
         assert tarifas["toppings"][1]["precio"] == 3500
         assert tarifas["presentaciones"][1]["precio_base"] == 11000
 
+    def test_sin_precio_bola_adicional_esa_tarifa_no_se_toca(self, cliente):
+        # Un cliente con datos desactualizados que solo quiere cambiar un
+        # topping no debe pisar la bola adicional que otro ya modifico.
+        cliente.put("/api/tarifas", json={"precio_bola_adicional": 4200})
+
+        respuesta = cliente.put("/api/tarifas", json={"toppings": [{"id": 1, "precio": 1800}]})
+
+        assert respuesta.status_code == 200
+        assert respuesta.json()["precio_bola_adicional"] == 4200
+        assert respuesta.json()["toppings"][0]["precio"] == 1800
+
+    def test_un_cuerpo_vacio_no_cambia_nada(self, cliente):
+        antes = cliente.get("/api/tarifas").json()
+
+        respuesta = cliente.put("/api/tarifas", json={})
+
+        assert respuesta.status_code == 200
+        assert respuesta.json() == antes
+
     def test_un_pedido_ya_hecho_conserva_su_precio(self, cliente):
         cliente.post("/api/pedidos", json={"lineas": [CONO_DOS_BOLAS]})
 
